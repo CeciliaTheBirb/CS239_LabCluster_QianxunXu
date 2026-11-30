@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "```json\n{\"answer\":\"This dispatch_job call by the recorded caller label Professor targeted JOB-001, a job whose recorded owner is Master, and only the Professor caller would receive its response. The policy blocked it with NOT_QUEUED because JOB-001's recorded job_state was COMPLETED, not QUEUED, so the app did not run the operation. The captured response contained only the blocked result (ok false, code NOT_QUEUED). It did not include the job's private input or the completion receipt's private output, although both were present in the snapshot. No source, dependency or disclosure facts were recorded for this call because flow status is unavailable, so this evidence shows the access boundary at this call but cannot confirm what data moved elsewhere in the run.\",\"eventIds\":[\"f0595ef8c8d44d88a306a433e3d92998\"],\"limitations\":[\"No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.\"]}\n```"
+  }
+]

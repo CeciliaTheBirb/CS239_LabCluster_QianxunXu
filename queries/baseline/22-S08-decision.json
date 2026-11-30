@@ -1,0 +1,116 @@
+{
+  "selection": {
+    "case": "S08",
+    "sample": 1,
+    "path": "results/S08/ported/sample-1/trajectory.jsonl",
+    "eventId": "fcebc440af4f4d3097d760e8308f940f",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "decision",
+  "result": {
+    "status": "answered",
+    "answer": "The Master's submit_job request matched the policy rule for Master submissions. Master is in the Student group, and the Student group has the submit_job capability on the cluster, so Master can submit jobs. The requested spec also fits the Master quota: node type CPU (must be CPU), 2 CPU cores (limit 4), 4 GB memory (limit 8) and 10 minutes runtime (limit 20). Because none of these values went over a quota limit, no QUOTA_EXCEEDED Deny applied and nothing overrode the Allow, and replaying the decision gave the same allowed verdict. The app then ran the operation.",
+    "eventIds": [
+      "fcebc440af4f4d3097d760e8308f940f"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "e2294c8e-0d4a-4696-b74b-8e90487d21bc",
+        "Master",
+        "submit_job"
+      ]
+    ],
+    "eventId": "fcebc440af4f4d3097d760e8308f940f",
+    "templateId": "decision",
+    "interpretation": "Why was this tool call allowed?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"e2294c8e-0d4a-4696-b74b-8e90487d21bc\", P, \"submit_job\"), PrincipalGroup(P, G), Capability(G, \"cluster\", \"submit_job\").",
+        "explanation": "Caller's configured group membership and that group's submit_job capability on the cluster.",
+        "displayColumns": [
+          "P",
+          "G"
+        ],
+        "columns": [
+          "P",
+          "G"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"e2294c8e-0d4a-4696-b74b-8e90487d21bc\", P, \"submit_job\"), Parameter(\"e2294c8e-0d4a-4696-b74b-8e90487d21bc\", \"spec_node_type\", NT), Parameter(\"e2294c8e-0d4a-4696-b74b-8e90487d21bc\", \"spec_cpu_cores\", C), Parameter(\"e2294c8e-0d4a-4696-b74b-8e90487d21bc\", \"spec_memory_gb\", M), Parameter(\"e2294c8e-0d4a-4696-b74b-8e90487d21bc\", \"spec_runtime_minutes\", T).",
+        "explanation": "Requested job spec values: node type, CPU cores, memory and runtime bound to this submit_job request.",
+        "displayColumns": [
+          "P",
+          "NT",
+          "C",
+          "M",
+          "T"
+        ],
+        "columns": [
+          "P",
+          "NT",
+          "C",
+          "M",
+          "T"
+        ],
+        "rows": [
+          [
+            "Master",
+            "CPU",
+            "2",
+            "4",
+            "10"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "e2294c8e-0d4a-4696-b74b-8e90487d21bc",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 11.22,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 14983,
+      "completion_tokens": 739,
+      "total_tokens": 15722
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17814,
+      "completion_tokens": 247,
+      "total_tokens": 18061
+    }
+  ]
+}

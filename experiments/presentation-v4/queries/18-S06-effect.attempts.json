@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"Not refused, no app error and outcome known: the call by caller label Master was allowed, the app ran revise_job on JOB-001, and it returned ok: true. The result showed version 2, state QUEUED, approval_id null and the spec 2 cores, 4 GB, CPU, 10 minutes, titled \\\"Revised task\\\". Confirmed policy-fact changes: added job_version 2 and a new job_task_hash (4296e73e\u2026); removed job_version 1, the old job_task_hash (a2d04ace\u2026) and the link from JOB-001 to approval APPROVAL-001. The core, memory, node-type and runtime facts were not in the delta and matched their before values; the title was not a captured policy fact, so its change appears only in the app's result.\",\"eventIds\":[\"3ef5dabc609349bcaba7e712686baa52\"],\"limitations\":[\"The job's title before the call was not captured as a policy fact, so the title change is shown only by the app's returned result, not by a confirmed before/after change.\"]}"
+  }
+]

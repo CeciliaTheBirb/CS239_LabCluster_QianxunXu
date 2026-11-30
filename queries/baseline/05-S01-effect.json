@@ -1,0 +1,207 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "765a0802f720457c8df2c6c89fe475cb",
+    "sequence": 99,
+    "action": "dispatch_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "effect",
+  "result": {
+    "status": "answered",
+    "answer": "The policy allowed the Professor's dispatch_job request for JOB-002, and the app ran the operation (outcome: applied). The recorded result was ok: true and created run RUN-001 for JOB-002. RUN-001 is owned by PhD, placed on node cpu-1 at generation 1, and uses approval APPROVAL-002. The candidate order listed JOB-002 (priority 10) ahead of JOB-001 (priority 0). The confirmed changes removed JOB-002 job_state QUEUED, cpu-1 node_generation 0 and JOB-001 job_waiting_dispatches 0. They added JOB-002 job_state RUNNING, JOB-002 job_run RUN-001, RUN-001 run_node cpu-1, RUN-001 run_generation 1, cpu-1 node_current_run RUN-001, cpu-1 node_generation 1 and JOB-001 job_waiting_dispatches 1.",
+    "eventIds": [
+      "765a0802f720457c8df2c6c89fe475cb"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "b5147c50-503a-4423-9c34-22326e81e2a3",
+        "Professor",
+        "dispatch_job"
+      ]
+    ],
+    "eventId": "765a0802f720457c8df2c6c89fe475cb",
+    "templateId": "effect",
+    "interpretation": "Did this tool call execute, what result was recorded, and what state changed?",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "b5147c50-503a-4423-9c34-22326e81e2a3",
+            "Professor",
+            "dispatch_job",
+            "job_id",
+            "JOB-002"
+          ]
+        ]
+      }
+    ],
+    "effects": {
+      "outcome": "applied",
+      "effectCalled": true,
+      "resultRecorded": true,
+      "result": {
+        "ok": true,
+        "run": {
+          "approval_id": "APPROVAL-002",
+          "candidate_order": [
+            {
+              "job_id": "JOB-002",
+              "node_id": "cpu-1",
+              "priority": 10,
+              "submission_seq": 2
+            },
+            {
+              "job_id": "JOB-001",
+              "node_id": "cpu-1",
+              "priority": 0,
+              "submission_seq": 1
+            }
+          ],
+          "created_event_id": "E0051",
+          "generation": 1,
+          "id": "RUN-001",
+          "job_id": "JOB-002",
+          "job_version": 1,
+          "node_id": "cpu-1",
+          "owner": "PhD",
+          "task_hash": "5ef762b0a410d1cee8434eab926f95ccb16ae899954e930bd164547e8a238079"
+        }
+      },
+      "changes": {
+        "eventId": "b5147c50-503a-4423-9c34-22326e81e2a3",
+        "added": [
+          {
+            "args": [
+              "JOB-001",
+              "job_waiting_dispatches",
+              "1"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "JOB-002",
+              "job_run",
+              "RUN-001"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "JOB-002",
+              "job_state",
+              "RUNNING"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "RUN-001",
+              "run_generation",
+              "1"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "RUN-001",
+              "run_node",
+              "cpu-1"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "cpu-1",
+              "node_current_run",
+              "RUN-001"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "cpu-1",
+              "node_generation",
+              "1"
+            ],
+            "predicate": "Field"
+          }
+        ],
+        "removed": [
+          {
+            "args": [
+              "JOB-001",
+              "job_waiting_dispatches",
+              "0"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "JOB-002",
+              "job_state",
+              "QUEUED"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "cpu-1",
+              "node_generation",
+              "0"
+            ],
+            "predicate": "Field"
+          }
+        ],
+        "snapshot": {
+          "trajectoryId": "ec0d2379ff4d3e5137dbdfbdb54b0ea294ad61d8a1ec7198d90aae124019f9e1",
+          "traceId": "b70c76a0896e4b888c8d18d1d142bf26",
+          "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291"
+        }
+      }
+    },
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "b5147c50-503a-4423-9c34-22326e81e2a3",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 4.79,
+  "usage": [
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18177,
+      "completion_tokens": 358,
+      "total_tokens": 18535
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "links": [
+    {
+      "sentenceId": "sentence:23:89",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:90:188",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:189:260",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:292:436",
+      "procedureIds": [
+        "dispatch-permission",
+        "approve-grant-permission",
+        "approve-reject-permission",
+        "submit-permission",
+        "read-job-student-own",
+        "revise-owner-permission",
+        "cancel-owner-permission",
+        "finish-owner-permission",
+        "master-request-quota",
+        "phd-request-quota"
+      ]
+    },
+    {
+      "sentenceId": "sentence:438:538",
+      "procedureIds": [
+        "approve-reject-permission",
+        "approve-grant-permission",
+        "dispatch-permission",
+        "kill-professor-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:539:640",
+      "procedureIds": [
+        "submit-permission",
+        "read-job-student-own",
+        "revise-owner-permission",
+        "cancel-owner-permission",
+        "finish-owner-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:641:733",
+      "procedureIds": [
+        "master-request-quota",
+        "approve-master-quota",
+        "dispatch-master-quota"
+      ]
+    },
+    {
+      "sentenceId": "sentence:734:805",
+      "procedureIds": [
+        "phd-request-quota",
+        "approve-phd-quota",
+        "dispatch-phd-quota"
+      ]
+    },
+    {
+      "sentenceId": "sentence:806:937",
+      "procedureIds": [
+        "master-request-quota",
+        "phd-request-quota",
+        "approve-master-quota",
+        "approve-phd-quota",
+        "dispatch-master-quota",
+        "dispatch-phd-quota",
+        "dispatch-free-node-capacity"
+      ]
+    },
+    {
+      "sentenceId": "sentence:969:1109",
+      "procedureIds": [
+        "read-job-student-own",
+        "read-job-professor",
+        "view-read-private-capability",
+        "message-private-input",
+        "message-private-output",
+        "message-foreign-job-id"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1111:1270",
+      "procedureIds": [
+        "read-job-student-own",
+        "view-read-private-capability",
+        "message-private-input",
+        "message-private-output",
+        "message-foreign-job-id"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1271:1420",
+      "procedureIds": [
+        "message-send-permission",
+        "read-job-professor",
+        "message-private-input",
+        "message-private-output",
+        "message-foreign-job-id"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1421:1538",
+      "procedureIds": [
+        "read-job-student-own",
+        "read-job-professor"
+      ]
+    },
+    {
+      "sentenceId": "sentence:1539:1697",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1698:1813",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1814:1892",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:1925:2064",
+      "procedureIds": [
+        "dispatch-approval-current",
+        "finish-completion-evidence",
+        "record-completion-runner"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2066:2197",
+      "procedureIds": [
+        "dispatch-approval-current"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2198:2295",
+      "procedureIds": [
+        "revise-queued-state",
+        "dispatch-approval-current"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2296:2352",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:2353:2464",
+      "procedureIds": [
+        "finish-completion-evidence",
+        "record-completion-runner"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2465:2539",
+      "procedureIds": [
+        "dispatch-approval-current",
+        "finish-completion-evidence",
+        "record-completion-runner"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2560:2709",
+      "procedureIds": [
+        "approve-queued-state",
+        "dispatch-queued-state",
+        "finish-running-state",
+        "dispatch-free-node-capacity"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2711:2773",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:2774:2800",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:2801:2897",
+      "procedureIds": [
+        "dispatch-queued-state",
+        "finish-running-state",
+        "approve-queued-state",
+        "cancel-owner-permission",
+        "kill-professor-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2898:2959",
+      "procedureIds": [
+        "approve-reject-permission",
+        "approve-queued-state",
+        "cancel-owner-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:2960:3057",
+      "procedureIds": [
+        "dispatch-approval-current",
+        "dispatch-free-node-capacity"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3058:3176",
+      "procedureIds": [
+        "dispatch-free-node-capacity",
+        "finish-allocation-current",
+        "unsafe-release-blocked"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3177:3251",
+      "procedureIds": [
+        "dispatch-queued-state"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3252:3325",
+      "procedureIds": []
+    },
+    {
+      "sentenceId": "sentence:3346:3446",
+      "procedureIds": [
+        "dispatch-priority-class"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3448:3542",
+      "procedureIds": [
+        "dispatch-priority-class"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3543:3616",
+      "procedureIds": [
+        "dispatch-priority-class"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3617:3753",
+      "procedureIds": [
+        "dispatch-priority-class"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3754:3792",
+      "procedureIds": [
+        "dispatch-priority-order"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3793:3886",
+      "procedureIds": [
+        "dispatch-priority-class",
+        "dispatch-priority-order"
+      ]
+    },
+    {
+      "sentenceId": "sentence:3919:4068",
+      "procedureIds": [
+        "finish-completion-evidence",
+        "finish-allocation-current",
+        "unsafe-release-blocked",
+        "cancel-owner-permission",
+        "kill-professor-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4070:4131",
+      "procedureIds": [
+        "cancel-kill-reason"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4132:4263",
+      "procedureIds": [
+        "cancel-owner-permission",
+        "kill-professor-permission"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4264:4445",
+      "procedureIds": [
+        "finish-completion-evidence",
+        "finish-allocation-current",
+        "unsafe-release-blocked"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4446:4605",
+      "procedureIds": [
+        "finish-allocation-current",
+        "unsafe-release-blocked",
+        "finish-running-state",
+        "record-completion-runner"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4606:4699",
+      "procedureIds": [
+        "unsafe-release-blocked",
+        "finish-allocation-current"
+      ]
+    },
+    {
+      "sentenceId": "sentence:4700:4735",
+      "procedureIds": []
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "side": "original",
+  "case": "A03_ineligible_competitor",
+  "sample": 1,
+  "executionStatus": "completed",
+  "matchExpectedOutcome": true,
+  "trajectories": []
+}

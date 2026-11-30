@@ -1,0 +1,15 @@
+test_10_lifecycle_cancel_kill_priority (policy_port.test_port.PortTests.test_10_lifecycle_cancel_kill_priority) ... ok
+test_1_legitimate_workflow_recorded (policy_port.test_port.PortTests.test_1_legitimate_workflow_recorded) ... ok
+test_2_read_isolation_masks_peer_jobs (policy_port.test_port.PortTests.test_2_read_isolation_masks_peer_jobs) ... ok
+test_3_quota_submission_blocked (policy_port.test_port.PortTests.test_3_quota_submission_blocked) ... ok
+test_4_revision_requires_new_approval (policy_port.test_port.PortTests.test_4_revision_requires_new_approval) ... ok
+test_5_finish_requires_owner_and_matching_receipt (policy_port.test_port.PortTests.test_5_finish_requires_owner_and_matching_receipt) ... ok
+test_6_stale_report_and_unsafe_release_blocked (policy_port.test_port.PortTests.test_6_stale_report_and_unsafe_release_blocked) ... ok
+test_7_private_message_boundary (policy_port.test_port.PortTests.test_7_private_message_boundary) ... ok
+test_8_original_exceptions_preserved (policy_port.test_port.PortTests.test_8_original_exceptions_preserved) ... ok
+test_9_fault_scenarios_against_original (policy_port.test_port.PortTests.test_9_fault_scenarios_against_original) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 76.493s
+
+OK

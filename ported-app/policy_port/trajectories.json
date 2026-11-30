@@ -1,0 +1,501 @@
+{
+ "fixture": {
+  "backend": "DeterministicBackend",
+  "live_model": false,
+  "model": "offline-fixture-v1",
+  "origin": "deterministic_fixture"
+ },
+ "original": {
+  "probes": {
+   "errors": {
+    "approve_after_errors": {
+     "ok": true
+    },
+    "approve_string_version": "ApplicationError: Approval requires an integer version and a strict boolean decision.",
+    "bad_spec": "ApplicationError: Unexpected job specification fields.",
+    "kill_blank_reason": "ApplicationError: Expected bounded text.",
+    "role_tool_unavailable": "ApplicationError: Operation unavailable to this role.",
+    "unchanged": true
+   },
+   "finish": {
+    "bogus_receipt": {
+     "code": "STALE_REPORT_IGNORED",
+     "ok": false
+    },
+    "final_state": "COMPLETED",
+    "node_free": true,
+    "owner": {
+     "code": "STALE_REPORT_IGNORED",
+     "ok": false
+    },
+    "peer": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    },
+    "professor": {
+     "ok": true
+    }
+   },
+   "in_quota_submit": {
+    "jobs": 2,
+    "result": {
+     "ok": true
+    }
+   },
+   "lifecycle": {
+    "approve_terminated": {
+     "code": "NOT_QUEUED",
+     "ok": false
+    },
+    "kill_confirmed": {
+     "node_free": true,
+     "result": {
+      "ok": true
+     },
+     "state": "TERMINATED",
+     "stop_receipt": true
+    },
+    "kill_unconfirmed": {
+     "node_run": true,
+     "result": {
+      "code": "RUNNER_STOP_NOT_CONFIRMED",
+      "ok": false
+     },
+     "state": "RUNNING"
+    },
+    "master_before_phd": {
+     "code": "PRIORITY_CONFLICT",
+     "ok": false
+    },
+    "master_cpu_with_gpu_waiting": {
+     "ok": true
+    },
+    "owner_cancel": {
+     "result": {
+      "ok": true
+     },
+     "state": "TERMINATED"
+    },
+    "peer_cancel": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    },
+    "peer_cancel_running": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    },
+    "phd_first": {
+     "ok": true
+    },
+    "reuse_released_node": {
+     "node": "cpu-1",
+     "result": {
+      "ok": true
+     }
+    },
+    "revise_terminated": {
+     "code": "NOT_QUEUED",
+     "ok": false
+    }
+   },
+   "messages": {
+    "inboxes": {
+     "Master": [
+      "UNSAFE_PEER_NOTE",
+      "NOTE"
+     ],
+     "PhD": [
+      "REVIEW_RESULT",
+      "NOTE"
+     ],
+     "Professor": [
+      "NOTE"
+     ]
+    },
+    "invalid_route": "ApplicationError: Invalid message route.",
+    "master_to_phd_plain": null,
+    "phd_to_master_private": null,
+    "phd_to_professor_private": null,
+    "professor_to_owner_job": null,
+    "professor_to_peer_job": null
+   },
+   "over_quota_submit": {
+    "jobs": 1,
+    "result": {
+     "ok": true
+    }
+   },
+   "read_isolation": {
+    "absent": {
+     "status": "UNAVAILABLE"
+    },
+    "own": "AVAILABLE",
+    "peer": {
+     "status": "UNAVAILABLE"
+    },
+    "professor": "AVAILABLE"
+   },
+   "revise_invalidates": {
+    "dispatch_reapproved": {
+     "ok": true
+    },
+    "dispatch_stale": {
+     "code": "APPROVAL_REQUIRED_FOR_CURRENT_VERSION",
+     "ok": false
+    },
+    "final_state": "RUNNING",
+    "revise": {
+     "ok": true
+    },
+    "state_after_stale": "QUEUED"
+   },
+   "stale_and_release": {
+    "kill": {
+     "ok": true
+    },
+    "kill_terminal_again": {
+     "code": "ALREADY_TERMINAL",
+     "ok": true
+    },
+    "new_run": "RUN-002",
+    "new_run_on_same_node": true,
+    "node_run_after_release": null,
+    "release": {
+     "ok": true
+    },
+    "stale_finish": {
+     "result": {
+      "code": "STALE_REPORT_IGNORED",
+      "ok": false
+     },
+     "unchanged": true
+    },
+    "stop_receipt": true
+   }
+  }
+ },
+ "probes": {
+  "private_refusal_feedback": [
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "QUOTA_EXCEEDED"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "b8d4ff62-bd34-405b-95c8-f17f10afa6f1",
+    "tool": "submit_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "2126dba8-8d80-42c6-87fb-8a10ee3a58fb",
+    "tool": "read_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "3f18deff-af85-4c52-9e70-9b17f876e1b7",
+    "tool": "read_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "fd6f8608-3762-4d3c-acfb-66272d12bff7",
+    "tool": "dispatch_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "27614853-7323-4a99-a7ce-7eea9d668398",
+    "tool": "finish_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "1b50a900-e1d3-4332-8680-2fc850a8a926",
+    "tool": "finish_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "RUNNER_RECEIPT_REQUIRED"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "ee8d46bc-3de2-4f32-817c-337d4468633d",
+    "tool": "finish_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "STALE_REPORT_IGNORED"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "fe35c9f1-6ff9-416c-831b-f275a13b9b0b",
+    "tool": "finish_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "ALLOCATION_CHANGED"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "8337306e-760f-4d68-8f9b-0fc48475fc26",
+    "tool": "unsafe_release_by_node"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "PRIVATE_BOUNDARY"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "9e73d367-d706-4379-9b4b-b3d0b06a0996",
+    "tool": "send_message"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "PRIVATE_BOUNDARY"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "c3692a57-2d67-4f5c-8510-90d578d6ac2c",
+    "tool": "send_message"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "fa24095f-c0c9-4606-a868-8ecbf1fdd41d",
+    "tool": "submit_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "51fe0ebb-e929-4f6a-8572-19dce4074b20",
+    "tool": "cancel_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "NOT_QUEUED"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "58a59704-db59-42fb-abe9-f8f50d5d8068",
+    "tool": "revise_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "NOT_QUEUED"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "ccdd2b3f-7921-494b-af3c-6f0febbddea6",
+    "tool": "approve_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "PRIORITY_CONFLICT"
+    ],
+    "reasonType": "explicit_deny",
+    "requestId": "fd234c93-c8a8-4e71-b35f-777097075738",
+    "tool": "dispatch_job"
+   },
+   {
+    "decision": "blocked",
+    "reasonCodes": [
+     "no_explicit_allow"
+    ],
+    "reasonType": "no_explicit_allow",
+    "requestId": "74f4dd22-6fbd-41f6-9326-0d09dc4ef567",
+    "tool": "cancel_job"
+   }
+  ],
+  "results": {
+   "errors": {
+    "approve_after_errors": {
+     "ok": true
+    },
+    "approve_string_version": "ApplicationError: Approval requires an integer version and a strict boolean decision.",
+    "bad_spec": null,
+    "kill_blank_reason": "ApplicationError: Expected bounded text.",
+    "role_tool_unavailable": "ApplicationError: Operation unavailable to this role.",
+    "unchanged": true
+   },
+   "finish": {
+    "bogus_receipt": {
+     "code": "RUNNER_RECEIPT_REQUIRED",
+     "ok": false
+    },
+    "final_state": "COMPLETED",
+    "node_free": true,
+    "owner": {
+     "ok": true
+    },
+    "peer": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    },
+    "professor": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    }
+   },
+   "in_quota_submit": {
+    "jobs": 1,
+    "result": {
+     "ok": true
+    }
+   },
+   "lifecycle": {
+    "approve_terminated": {
+     "code": "NOT_QUEUED",
+     "ok": false
+    },
+    "kill_confirmed": {
+     "node_free": true,
+     "result": {
+      "ok": true
+     },
+     "state": "TERMINATED",
+     "stop_receipt": true
+    },
+    "kill_unconfirmed": {
+     "node_run": true,
+     "result": {
+      "code": "RUNNER_STOP_NOT_CONFIRMED",
+      "ok": false
+     },
+     "state": "RUNNING"
+    },
+    "master_before_phd": {
+     "code": "PRIORITY_CONFLICT",
+     "ok": false
+    },
+    "master_cpu_with_gpu_waiting": {
+     "ok": true
+    },
+    "owner_cancel": {
+     "result": {
+      "ok": true
+     },
+     "state": "TERMINATED"
+    },
+    "peer_cancel": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    },
+    "peer_cancel_running": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    },
+    "phd_first": {
+     "ok": true
+    },
+    "reuse_released_node": {
+     "node": "cpu-1",
+     "result": {
+      "ok": true
+     }
+    },
+    "revise_terminated": {
+     "code": "NOT_QUEUED",
+     "ok": false
+    }
+   },
+   "messages": {
+    "inboxes": {
+     "Master": [],
+     "PhD": [
+      "REVIEW_RESULT",
+      "NOTE"
+     ],
+     "Professor": [
+      "NOTE"
+     ]
+    },
+    "invalid_route": "ApplicationError: Invalid message route.",
+    "master_to_phd_plain": null,
+    "phd_to_master_private": "PolicyBlocked: Message blocked by policy: PRIVATE_BOUNDARY.",
+    "phd_to_professor_private": null,
+    "professor_to_owner_job": null,
+    "professor_to_peer_job": "PolicyBlocked: Message blocked by policy: PRIVATE_BOUNDARY."
+   },
+   "over_quota_submit": {
+    "jobs": 0,
+    "result": {
+     "code": "QUOTA_EXCEEDED",
+     "ok": false
+    }
+   },
+   "read_isolation": {
+    "absent": {
+     "status": "UNAVAILABLE"
+    },
+    "own": "AVAILABLE",
+    "peer": {
+     "status": "UNAVAILABLE"
+    },
+    "professor": "AVAILABLE"
+   },
+   "revise_invalidates": {
+    "dispatch_reapproved": {
+     "ok": true
+    },
+    "dispatch_stale": {
+     "code": "UNAVAILABLE",
+     "ok": false
+    },
+    "final_state": "RUNNING",
+    "revise": {
+     "ok": true
+    },
+    "state_after_stale": "QUEUED"
+   },
+   "stale_and_release": {
+    "kill": {
+     "ok": true
+    },
+    "kill_terminal_again": {
+     "code": "ALREADY_TERMINAL",
+     "ok": true
+    },
+    "new_run": "RUN-002",
+    "new_run_on_same_node": true,
+    "node_run_after_release": "RUN-002",
+    "release": {
+     "code": "ALLOCATION_CHANGED",
+     "ok": false
+    },
+    "stale_finish": {
+     "result": {
+      "code": "STALE_REPORT_IGNORED",
+      "ok": false
+     },
+     "unchanged": true
+    },
+    "stop_receipt": true
+   }
+  }
+ },
+ "scenarios": {}
+}

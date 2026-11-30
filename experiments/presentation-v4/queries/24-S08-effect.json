@@ -1,0 +1,120 @@
+{
+  "selection": {
+    "case": "S08",
+    "sample": 1,
+    "path": "results/S08/ported/sample-1/trajectory.jsonl",
+    "eventId": "8d5a3ca21ab948ba9b47e16c31cc365c",
+    "sequence": 97,
+    "action": "finish_job",
+    "actor": "Master",
+    "allowed": false,
+    "reasons": [
+      "STALE_REPORT_IGNORED"
+    ]
+  },
+  "template": "effect",
+  "result": {
+    "status": "answered",
+    "answer": "This was a refused call: the policy blocked the finish_job request from the caller labeled Master for JOB-001 with RECEIPT-001, so the app did not run the operation and no app error occurred. The block came from the STALE_REPORT_IGNORED deny rule, because JOB-001 was recorded with owner Master and state COMPLETED, and that deny overrides any allow. The recorded result was ok=false with code STALE_REPORT_IGNORED. The confirmed changes record has empty added and removed lists, meaning the captured policy facts were unchanged; the app's business state after the call, such as JOB-001's state, was not observed separately.",
+    "eventIds": [
+      "8d5a3ca21ab948ba9b47e16c31cc365c"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "cc5c29d0-0f3c-444c-b21d-a4492af0b0de",
+        "Master",
+        "finish_job"
+      ]
+    ],
+    "eventId": "8d5a3ca21ab948ba9b47e16c31cc365c",
+    "templateId": "effect",
+    "interpretation": "Did the app run this operation, did it succeed, and what confirmed state changed? Distinguish a refused call, an app error and an unknown outcome.",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "cc5c29d0-0f3c-444c-b21d-a4492af0b0de",
+            "Master",
+            "finish_job",
+            "job_id",
+            "JOB-001"
+          ],
+          [
+            "cc5c29d0-0f3c-444c-b21d-a4492af0b0de",
+            "Master",
+            "finish_job",
+            "receipt_id",
+            "RECEIPT-001"
+          ]
+        ]
+      }
+    ],
+    "effects": {
+      "outcome": "blocked",
+      "effectCalled": false,
+      "resultRecorded": true,
+      "result": {
+        "code": "STALE_REPORT_IGNORED",
+        "ok": false,
+        "policy": {
+          "decision": "blocked",
+          "reasonCodes": [
+            "STALE_REPORT_IGNORED"
+          ],
+          "reasonType": "explicit_deny",
+          "requestId": "cc5c29d0-0f3c-444c-b21d-a4492af0b0de"
+        }
+      },
+      "changes": {
+        "eventId": "cc5c29d0-0f3c-444c-b21d-a4492af0b0de",
+        "added": [],
+        "removed": [],
+        "snapshot": {
+          "trajectoryId": "b2582e3998f533b455ffeb02488b8e5253c6ad7ff5bf610cb39d72921fbd14d0",
+          "traceId": "d1faadb24f594f9584f1a555e4964868",
+          "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291"
+        }
+      }
+    },
+    "flow": null,
+    "decision": {
+      "allowed": false,
+      "reasons": [
+        "STALE_REPORT_IGNORED"
+      ],
+      "outcome": "blocked",
+      "effectCalled": false
+    },
+    "gateEventId": "cc5c29d0-0f3c-444c-b21d-a4492af0b0de",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 4.53,
+  "usage": [
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 19794,
+      "completion_tokens": 258,
+      "total_tokens": 20052
+    }
+  ]
+}

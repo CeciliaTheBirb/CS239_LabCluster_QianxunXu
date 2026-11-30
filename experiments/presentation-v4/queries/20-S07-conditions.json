@@ -1,0 +1,131 @@
+{
+  "selection": {
+    "case": "S07",
+    "sample": 1,
+    "path": "results/S07/ported/sample-1/trajectory.jsonl",
+    "eventId": "1d7e6bac48a942e693689824401122cd",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The Master submit_job rule requires four things: the caller is recorded as Master, Master has the derived submit_job grant on the cluster, the node type is CPU, and the request stays within the Master quota of at most 4 CPU cores, 8 GB of memory and 20 minutes of runtime. The recorded values meet every condition. The caller label is Master, and Master has the grant through its Student group membership. The request asks for a CPU node with 2 cores, 4 GB and 10 minutes, so none of the Master QUOTA_EXCEEDED Deny rules match, no Deny was derived, and the request was allowed.",
+    "eventIds": [
+      "1d7e6bac48a942e693689824401122cd"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "b962ba11-acda-4393-acef-b973929c55db",
+        "Master",
+        "submit_job"
+      ]
+    ],
+    "eventId": "1d7e6bac48a942e693689824401122cd",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"b962ba11-acda-4393-acef-b973929c55db\", Actor, \"submit_job\"), Parameter(\"b962ba11-acda-4393-acef-b973929c55db\", \"spec_node_type\", NodeType), Parameter(\"b962ba11-acda-4393-acef-b973929c55db\", \"spec_cpu_cores\", CpuCores), Parameter(\"b962ba11-acda-4393-acef-b973929c55db\", \"spec_memory_gb\", MemoryGb), Parameter(\"b962ba11-acda-4393-acef-b973929c55db\", \"spec_runtime_minutes\", RuntimeMinutes).",
+        "explanation": "Submitting actor and requested node type, CPU cores, memory and runtime",
+        "displayColumns": [
+          "Actor",
+          "NodeType",
+          "CpuCores",
+          "MemoryGb",
+          "RuntimeMinutes"
+        ],
+        "columns": [
+          "Actor",
+          "NodeType",
+          "CpuCores",
+          "MemoryGb",
+          "RuntimeMinutes"
+        ],
+        "rows": [
+          [
+            "Master",
+            "CPU",
+            "2",
+            "4",
+            "10"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"b962ba11-acda-4393-acef-b973929c55db\", Actor, \"submit_job\"), InGroup(Actor, Role), Capability(Role, \"cluster\", \"submit_job\").",
+        "explanation": "Actor's group memberships that hold a submit_job capability on the cluster",
+        "displayColumns": [
+          "Actor",
+          "Role"
+        ],
+        "columns": [
+          "Actor",
+          "Role"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"b962ba11-acda-4393-acef-b973929c55db\", Actor, \"submit_job\"), Can(Actor, \"cluster\", \"submit_job\").",
+        "explanation": "Whether the actor has the derived submit_job grant on the cluster",
+        "displayColumns": [
+          "Actor"
+        ],
+        "columns": [
+          "Actor"
+        ],
+        "rows": [
+          [
+            "Master"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "b962ba11-acda-4393-acef-b973929c55db",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 12.32,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16868,
+      "completion_tokens": 808,
+      "total_tokens": 17676
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 20011,
+      "completion_tokens": 243,
+      "total_tokens": 20254
+    }
+  ]
+}

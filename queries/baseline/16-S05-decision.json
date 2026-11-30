@@ -1,0 +1,128 @@
+{
+  "selection": {
+    "case": "S05",
+    "sample": 1,
+    "path": "results/S05/ported/sample-1/trajectory.jsonl",
+    "eventId": "59b12aa2444e42aeb3814b86dd8849a4",
+    "sequence": 46,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": false,
+    "reasons": [
+      "QUOTA_EXCEEDED"
+    ]
+  },
+  "template": "decision",
+  "result": {
+    "status": "answered",
+    "answer": "Master asked to submit the job \"Master thesis analysis\" on a CPU node with 5 cores, 4 GB memory and 10 minutes runtime. Master is in the Student group, which has the submit_job capability, so Master can submit in principle. However, the Master quota rule allows submission only when cores are at most 4, memory at most 8 GB and runtime at most 20 minutes. The CPU node type, 4 GB and 10 minutes fit, but 5 cores is over the limit, so that Allow rule is not met and the Deny rule for more than 4 cores produced QUOTA_EXCEEDED, which overrides any Allow. The call was blocked, the replayed decision matched, and the app did not run the operation.",
+    "eventIds": [
+      "59b12aa2444e42aeb3814b86dd8849a4"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action",
+      "Reason"
+    ],
+    "rows": [
+      [
+        "2a805a8e-6e8c-4809-9fdd-0d898f2ee75e",
+        "Master",
+        "submit_job",
+        "QUOTA_EXCEEDED"
+      ]
+    ],
+    "eventId": "59b12aa2444e42aeb3814b86dd8849a4",
+    "templateId": "decision",
+    "interpretation": "Why was this tool call blocked?",
+    "query": "?- Request(Q,Actor,Action), Deny(Q,Reason).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"2a805a8e-6e8c-4809-9fdd-0d898f2ee75e\", P, K), Parameter(\"2a805a8e-6e8c-4809-9fdd-0d898f2ee75e\", \"spec_node_type\", N), Parameter(\"2a805a8e-6e8c-4809-9fdd-0d898f2ee75e\", \"spec_cpu_cores\", C), Parameter(\"2a805a8e-6e8c-4809-9fdd-0d898f2ee75e\", \"spec_memory_gb\", M), Parameter(\"2a805a8e-6e8c-4809-9fdd-0d898f2ee75e\", \"spec_runtime_minutes\", T).",
+        "explanation": "Requested job spec values (node type, cores, memory, runtime) submitted by the caller.",
+        "displayColumns": [
+          "P",
+          "K",
+          "N",
+          "C",
+          "M",
+          "T"
+        ],
+        "columns": [
+          "P",
+          "K",
+          "N",
+          "C",
+          "M",
+          "T"
+        ],
+        "rows": [
+          [
+            "Master",
+            "submit_job",
+            "CPU",
+            "5",
+            "4",
+            "10"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"2a805a8e-6e8c-4809-9fdd-0d898f2ee75e\", P, K), PrincipalGroup(P, G), Capability(G, \"cluster\", K).",
+        "explanation": "Caller's recorded group membership and the submit capability granted to that group.",
+        "displayColumns": [
+          "P",
+          "G",
+          "K"
+        ],
+        "columns": [
+          "P",
+          "K",
+          "G"
+        ],
+        "rows": [
+          [
+            "Master",
+            "submit_job",
+            "Student"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": false,
+      "reasons": [
+        "QUOTA_EXCEEDED"
+      ],
+      "outcome": "blocked",
+      "effectCalled": false
+    },
+    "gateEventId": "2a805a8e-6e8c-4809-9fdd-0d898f2ee75e",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 10.79,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 15665,
+      "completion_tokens": 639,
+      "total_tokens": 16304
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17971,
+      "completion_tokens": 283,
+      "total_tokens": 18254
+    }
+  ]
+}

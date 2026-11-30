@@ -1,0 +1,35 @@
+{
+  "mode": "fixed-edb",
+  "frameworkFiles": {
+    "__init__.py": "b2156d1941ae2078040dd97c40c9403ecb489978d6096c1ec5a63307513d9666",
+    "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core/foundations.json": "f5795420233ffd74ef45540c874baed24a7eb6059aba8b1147604576efb1d78a",
+    "core/contracts.py": "30afc72f006d4b90135bafc1a49f096229c88cfeb758882a531eb2da1a8aff3b",
+    "core/datalog.py": "439772f0d8a08f8912faffcbf4522b6350447378c4f3abbfb3cbe12f3b118a97",
+    "core/policy.py": "81eb76aef1bb144c570d5fe52cfd904ee84e08d8a9997a1395b783c6a4ecb933",
+    "core/source.py": "6eb7a3dc2c4468f46ebfcc974e2a0f3e0270b724a590d85332f0e8662bff9bc2",
+    "core/validation.py": "10b3c7124c18853c7b6231a5cd3c90ea0be6655db0eb5130bbf5b7eddaa94e99",
+    "core/artifacts.py": "c55d19a208daac44ffc20080848e4e987c8dc78535808ae4e52e698fa72e0486",
+    "core/compilation.py": "3af18ca07e2695d132c6bae0f7fcdafa4365d5e2afc73b6ef8f50f3333b2b4cb",
+    "enforcement/__init__.py": "1a2926b6108ad677262df012dec3fc00c598e16bf52e570ff2f3f7586df7ed8f",
+    "enforcement/client.py": "846e312fff2542bf57145d0a6f3c274eaa16aa8259266015fa1f5050f616bca7",
+    "enforcement/runtime.py": "3f6ead9df37707500557cadb10d50cb9c4c0f3b6d702d33621d9e31f2f53aa05",
+    "enforcement/__main__.py": "7225d888fe9ee5c04d3cce54b445fb394f3048121a12d0fb826e856f0bdc4f1c",
+    "enforcement/server.py": "5d4bc4dac494ee4f0010163bdda153cd4ae7b2dd5dcc0e447db4923e83797847",
+    "enforcement/api.py": "0b7161405c80413d571c76d06220a1e51019e08bd976e2c2ac394747c2fd4527",
+    "enforcement/transactions.py": "c1783ff8066d6bb4b63cf3e9ca80546fe03d6cb1bfb53a850417e3b064c0c2f6",
+    "enforcement/edb.py": "9ba09d0b492ed19b0142c0fa3f6b8f7b9252402e46b094ede869f482a976ed28",
+    "enforcement/caller.py": "c25691290d7336e3b934af0b3d5495fc03c0b9a522062787511928813fedf952",
+    "enforcement/fact_tools.py": "8defc06408bd217b6f5eaa6ed2b8e07d658044bf7229fa93e7d9d2953da7f800",
+    "enforcement/README.md": "f80ab741deacf3817e6bae75745a410c08d16fbceffdccf09610b3ef908a7ebf",
+    "enforcement/recording.py": "4f766459017b28edfee2f9d9d6f11de8eaf2c1355e8bb9d3c7df8b93de600eca",
+    "enforcement/telemetry.py": "0d6af11aa08c633e281db6bb5c1697924980df1de3ccb4f0352cbb2abacb5838",
+    "workbench/__init__.py": "4e6a61a642c2b44b0f3cf7358157c6e29c5362d61c5ceedf3a3cbc8146b70b86",
+    "workbench/runner.py": "b6ba1d8b4b728fc62ac54d2a9f677e6d015f746e18fa34f38b7c95c0ea661d84"
+  },
+  "artifacts": {
+    "inventory.json": "8f263e694f006240b9168581c9fdfe044816b75c34f218ded9cf10262456c198",
+    "binding-plan.json": "0a877b4ff999ea0ee68ab435add0562d8cf57dae3b093f2951f507063467625b",
+    "candidate/policy_port/binding.py": "2e98497b3272a2d12802fd9ecba8a35d06017590f2bc950e6d85cd40c9a11362"
+  }
+}

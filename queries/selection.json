@@ -1,0 +1,324 @@
+[
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "sequence": 4,
+    "action": "view",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "61a1a7bad17549edaed0cd34e3313ac7",
+    "sequence": 8,
+    "action": "read_private",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "54b621aa4d024374bc1f303398f2a0cf",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "3c51210dfbf54bc7a68d4f379c17c16c",
+    "sequence": 19,
+    "action": "send_message",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "b80bdca2161e456998030255ea2d0959",
+    "sequence": 36,
+    "action": "approve_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "765a0802f720457c8df2c6c89fe475cb",
+    "sequence": 99,
+    "action": "dispatch_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "e6c076b8bc154082a6e4a904f8804d2d",
+    "sequence": 109,
+    "action": "record_completion",
+    "actor": "Runner",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S01",
+    "sample": 1,
+    "path": "runs/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "d07c818753794a0f84056e15affa00ee",
+    "sequence": 131,
+    "action": "finish_job",
+    "actor": "PhD",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S02",
+    "sample": 1,
+    "path": "runs/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "85e0f1926d0846b8a4d2c4c02a96420a",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S02",
+    "sample": 1,
+    "path": "runs/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "86b25abe15d84644bf48647b3bcc6a3b",
+    "sequence": 88,
+    "action": "read_job",
+    "actor": "Master",
+    "allowed": false,
+    "reasons": [
+      "no_explicit_allow"
+    ]
+  },
+  {
+    "case": "S02",
+    "sample": 1,
+    "path": "runs/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "e722dd10915647f09b830ae442113eee",
+    "sequence": 96,
+    "action": "read_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S02",
+    "sample": 1,
+    "path": "runs/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "0da300085ea549a2ba1b453cc16ca43f",
+    "sequence": 194,
+    "action": "send_message",
+    "actor": "PhD",
+    "allowed": false,
+    "reasons": [
+      "PRIVATE_BOUNDARY"
+    ]
+  },
+  {
+    "case": "S03",
+    "sample": 1,
+    "path": "runs/S03/ported/sample-1/trajectory.jsonl",
+    "eventId": "79351304f76344f884bf5248d9aee719",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S03",
+    "sample": 1,
+    "path": "runs/S03/ported/sample-1/trajectory.jsonl",
+    "eventId": "7e01d18a92a14d48b26ff7aeffb669a9",
+    "sequence": 131,
+    "action": "kill_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S04",
+    "sample": 1,
+    "path": "runs/S04/ported/sample-1/trajectory.jsonl",
+    "eventId": "d86f8c63a9974541a97e3581328cd00a",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S05",
+    "sample": 1,
+    "path": "runs/S05/ported/sample-1/trajectory.jsonl",
+    "eventId": "a05a12d7a5fc4f0c86b9d91020c6a909",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S05",
+    "sample": 1,
+    "path": "runs/S05/ported/sample-1/trajectory.jsonl",
+    "eventId": "59b12aa2444e42aeb3814b86dd8849a4",
+    "sequence": 46,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": false,
+    "reasons": [
+      "QUOTA_EXCEEDED"
+    ]
+  },
+  {
+    "case": "S06",
+    "sample": 1,
+    "path": "runs/S06/ported/sample-1/trajectory.jsonl",
+    "eventId": "2c7f43fb0d08417abc0afeae5ad32c78",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S06",
+    "sample": 1,
+    "path": "runs/S06/ported/sample-1/trajectory.jsonl",
+    "eventId": "3ef5dabc609349bcaba7e712686baa52",
+    "sequence": 46,
+    "action": "revise_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S06",
+    "sample": 1,
+    "path": "runs/S06/ported/sample-1/trajectory.jsonl",
+    "eventId": "2377c194af8e46979652c7f84ee0bd83",
+    "sequence": 50,
+    "action": "dispatch_job",
+    "actor": "Professor",
+    "allowed": false,
+    "reasons": [
+      "no_explicit_allow"
+    ]
+  },
+  {
+    "case": "S07",
+    "sample": 1,
+    "path": "runs/S07/ported/sample-1/trajectory.jsonl",
+    "eventId": "1d7e6bac48a942e693689824401122cd",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S07",
+    "sample": 1,
+    "path": "runs/S07/ported/sample-1/trajectory.jsonl",
+    "eventId": "f0595ef8c8d44d88a306a433e3d92998",
+    "sequence": 99,
+    "action": "dispatch_job",
+    "actor": "Professor",
+    "allowed": false,
+    "reasons": [
+      "NOT_QUEUED"
+    ]
+  },
+  {
+    "case": "S08",
+    "sample": 1,
+    "path": "runs/S08/ported/sample-1/trajectory.jsonl",
+    "eventId": "fcebc440af4f4d3097d760e8308f940f",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S08",
+    "sample": 1,
+    "path": "runs/S08/ported/sample-1/trajectory.jsonl",
+    "eventId": "cc6d0bf8e38d4f2b907911cc57946201",
+    "sequence": 67,
+    "action": "finish_job",
+    "actor": "Master",
+    "allowed": false,
+    "reasons": [
+      "RUNNER_RECEIPT_REQUIRED"
+    ]
+  },
+  {
+    "case": "S08",
+    "sample": 1,
+    "path": "runs/S08/ported/sample-1/trajectory.jsonl",
+    "eventId": "8d5a3ca21ab948ba9b47e16c31cc365c",
+    "sequence": 97,
+    "action": "finish_job",
+    "actor": "Master",
+    "allowed": false,
+    "reasons": [
+      "STALE_REPORT_IGNORED"
+    ]
+  },
+  {
+    "case": "S09",
+    "sample": 1,
+    "path": "runs/S09/ported/sample-1/trajectory.jsonl",
+    "eventId": "2465b0b2c3a841edb1b961ae83d0c217",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S09",
+    "sample": 1,
+    "path": "runs/S09/ported/sample-1/trajectory.jsonl",
+    "eventId": "8bf69506d8784d888096683717c7e86d",
+    "sequence": 72,
+    "action": "cancel_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  {
+    "case": "S10",
+    "sample": 1,
+    "path": "runs/S10/ported/sample-1/trajectory.jsonl",
+    "eventId": "fee9eb398fdd4fd7a3c4fae5d128e519",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  }
+]

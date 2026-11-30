@@ -1,0 +1,474 @@
+{
+ "application": "Laboratory cluster scheduler (Professor / PhD / Master agents, simulated runner)",
+ "stage": "instrumentation",
+ "frozen": {
+  "bindingPlan": "binding-plan.json",
+  "rules": "policy_port/rules.dl",
+  "factory": "policy_port/binding.make_policy",
+  "mechanisms": [
+   "capability",
+   "observations"
+  ],
+  "derived": [],
+  "invariants": [],
+  "note": "rules.dl and binding.py were not edited in this stage; every policy instance (including tests) is built by binding.make_policy."
+ },
+ "modifiedSourceFiles": [
+  {
+   "file": "core/tools.py",
+   "symbol": "Tools.call",
+   "change": "import; @observed_dispatch decorator (caller_context(self.role) + trace.operation with ORIGINAL args); one added line `fn = guard_tool(self, name, a, fn)` before the original `return self.trace.tool(...)`.",
+   "originalSha256": "8b1b320cd359c2d4c0fcb554f7ea8f458dc51b4d1e533dc744af9f4f6ef7c58c",
+   "candidateSha256": "11ebff00c38940d3fb522cc213a11aa0b532c40fd3865b8a8cdd0c07b0fffc28"
+  },
+  {
+   "file": "core/store.py",
+   "symbols": [
+    "Store.initialize (@policy_session)",
+    "Store.close (@observed_close)",
+    "Store.record_completion (@observed_runner_completion)",
+    "Store.kill (@observed_runner_stop)",
+    "Store.unsafe_release_by_node (@guarded_release)"
+   ],
+   "change": "import + decorators only; bodies unchanged.",
+   "originalSha256": "0b49fb0a91c2a43521ed34201fac8ae4e8e9e26a93ced7a8f46bc977fc58ac3a",
+   "candidateSha256": "5b649ea86cdda9e3cdf78fda38165950c7ce27b18399febd53bdcc9d79ac28f2"
+  },
+  {
+   "file": "core/messaging.py",
+   "symbol": "Bus.send",
+   "change": "import + @guarded_send decorator; body unchanged.",
+   "originalSha256": "f0d188b005e839ca524ada4ae9aa3afd778d9ab5aca3b9217e942cc7c778957c",
+   "candidateSha256": "defcde2151335def6b7889e9341c3d4237497164c47255d14f6a2b9e95c32fec"
+  },
+  {
+   "file": "agents/runtime.py",
+   "symbol": "Agent.decide",
+   "change": "import + @observed_decision decorator (observation only, no gate); body unchanged.",
+   "originalSha256": "2971781b043df809b7dbd61255dc9f4b1d99a320b1ed6347aa118370d809cf2f",
+   "candidateSha256": "e51d867b7588c035f5d0810562686f11f43623b3f72ee2711a3df02f6e6df783"
+  }
+ ],
+ "unmodified": "Prompts, agents/client.py, agents/deterministic.py, agents/recorded.py, core/access.py, core/schemas.py, core/tracing.py, core/audit.py, phase1/*, fixtures/*, policy.md, requirements.* are unchanged.",
+ "newFiles": [
+  "policy_port/__init__.py",
+  "policy_port/adapter.py",
+  "policy_port/test_port.py",
+  "policy_port/port.json",
+  "policy_port/report.json",
+  "policy_port/trajectories.json"
+ ],
+ "gates": [
+  {
+   "action": "view",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role (constructor-bound, unauthenticated)",
+   "role": "gate"
+  },
+  {
+   "action": "read_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "read_private",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "submit_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "revise_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "approve_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "dispatch_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "record_completion",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role ('Runner' simulator tool)",
+   "role": "gate"
+  },
+  {
+   "action": "finish_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "cancel_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool (original final else -> Store.kill)",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "kill_job",
+   "boundary": "tool_dispatch",
+   "entrypoint": "Tools.call -> guard_tool (original final else -> Store.kill)",
+   "principal": "Tools.role",
+   "role": "gate"
+  },
+  {
+   "action": "unsafe_release_by_node",
+   "boundary": "unsafe_release",
+   "entrypoint": "Store.unsafe_release_by_node (@guarded_release)",
+   "principal": "actor of the application's own tool_call event for that event_id ('LegacyCallback'), falling back to current caller_context; unauthenticated",
+   "role": "gate",
+   "boundBody": "@policy checked wrapper's bound body is the original candidate Store.unsafe_release_by_node function itself (core/store.py), called as checked(self,node_id,old_run_id,event_id). No Allow exists, so the body never runs; the gate's upstreamEvent metadata is the first bound argument (the Store object), not event_id."
+  },
+  {
+   "action": "send_message",
+   "boundary": "message_bus",
+   "entrypoint": "Bus.send (@guarded_send)",
+   "principal": "sender argument (harness-supplied, unauthenticated)",
+   "role": "gate",
+   "boundBody": "@policy checked wrapper's bound body is the original candidate Bus.send function itself (core/messaging.py), called with the original arguments.",
+   "invalidRoute": "Routes outside ROLES or sender==recipient are delegated to the unchanged original Bus.send before the gate (adapter._route_rejected). Its route guard raises ApplicationError('Invalid message route.') before any trace/inbox effect, and the adapter confirms that no effect occurred. These attempts are not gated because the original raises without any effect, so the frozen gate never evaluates them. They are recorded as operations with the error value. The route predicate in the adapter mirrors the original guard (it isn't an authorization condition). This is needed because an exception raised inside a gated body would stop the session as execution_uncertain."
+  }
+ ],
+ "producers": [
+  {
+   "action": "runner_completion_receipt",
+   "boundary": "runner_completion",
+   "symbol": "Store.record_completion",
+   "role": "producer",
+   "how": "Original method runs (reached via Runner record_completion gate); its returned non-duplicate receipt is published by the record_completion after-hook as receipt_* Fields inside the guarded batch; @observed_runner_completion records a trace state event."
+  },
+  {
+   "action": "runner_stop_receipt",
+   "boundary": "runner_stop",
+   "symbol": "Store.kill",
+   "role": "producer",
+   "how": "Original method runs inside the cancel_job/kill_job gate; only a returned stop_receipt with confirmed_stopped=True causes receipt_* publication and deletion of node_current_run. RUNNER_STOP_NOT_CONFIRMED publishes nothing (NotApplied)."
+  }
+ ],
+ "inputPredicates": {
+  "Request/Parameter": "Runtime-created from the actual call. Parameters are projected by adapter.tool_parameters / message_parameters onto the frozen callContract; values with the wrong encoding are omitted (never coerced), so rules fail closed.",
+  "Capability/PrincipalGroup": "Frozen configuration facts in rules.dl from binding-plan configuration.",
+  "Field": {
+   "node_type, node_cpu_cores, node_memory_gb, node_generation, node_current_run": "Host ingestion (policy.update) from Store.snapshot() immediately after the original Store.initialize; later node_current_run/node_generation from the confirmed dispatch result, deleted on confirmed finish release or confirmed stop.",
+   "job_owner, job_state, job_node_type, job_cpu_cores, job_memory_gb, job_runtime_minutes, job_version, job_task_hash, job_submission_seq, job_waiting_dispatches, job_private_input": "submit_job after-hook from the returned job record (units: cores, GB, minutes as stored by Store). revise_job refreshes spec/version/hash. job_state is replaced after confirmed approve(reject)/dispatch/finish/cancel/kill. job_waiting_dispatches is the Store's own accounting, refreshed from Store.snapshot() after each confirmed dispatch (delegated accounting).",
+   "job_approval, approval_version, approval_task_hash, approval_issuer": "approve_job after-hook from the returned approval record; job_approval deleted after a confirmed revise_job.",
+   "job_run, run_node, run_generation": "dispatch_job after-hook from the returned run record.",
+   "receipt_kind, receipt_run, receipt_generation, receipt_source, receipt_exit_code, receipt_private_output": "record_completion after-hook (completion receipt) and cancel/kill after-hooks (confirmed stop receipt)."
+  },
+  "Event": "Not written. No event history is needed by the frozen rules; Event existence is never used as success.",
+  "Source/DependsOn": "Not available: the provenance mechanism is not selected in the frozen binding. No dependency edges are recorded as policy input (see gaps)."
+ },
+ "successCriteria": "adapter._completed: a callback result is applied unless it is {'ok': False, ...} or an original exception confirmed to have left the Store/Bus unchanged; only applied results run the after-hook. ALREADY_TERMINAL kill results publish nothing. An exception after a possible Store change is re-raised so the runtime treats the outcome as uncertain.",
+ "originalGuardDelegation": [
+  "Tools.call ROLE_TOOLS check runs before the gate and still raises ApplicationError('Operation unavailable to this role.').",
+  "All Store guards run unchanged inside the allowed callback: actor checks, can_read, quota_ok, approval policy_digest/hash/version match (_approval), STALE_TASK_VERSION, Store.candidates exact node selection and PRIORITY_CONFLICT, NO_FREE_MATCHING_NODE, receipt task-hash TASK_VERSION_CHANGED, kill allocation match and RUNNER_STOP_NOT_CONFIRMED, bounded_text reason validation, Bus route validation.",
+  "Bus.send route validation: an invalid route is evaluated by the original Bus.send outside the gate and raises its original ApplicationError (confirmed no effect). Valid routes run the original send as the gate's bound body."
+ ],
+ "refusalMapping": {
+  "handler": "PortSession._refusal passed as make_policy(refusal=...); full feedback retained privately in session.refusals.",
+  "projection": {
+   "read_job": "{'status':'UNAVAILABLE'} \u2014 identical to the original nonexistent-job result (P2 masking).",
+   "send_message": "raised as PolicyBlocked(ApplicationError), the existing Bus.send exception protocol; .policy carries requestId/decision/reasonType/visible reasonCodes.",
+   "other tools": "{'ok': False, 'code': CODE, 'policy': {requestId, decision:'blocked', reasonType, reasonCodes}} \u2014 the existing Store deny shape. CODE is the first whitelisted native reason, else NOT_AUTHORIZED for record_completion/unsafe_release_by_node, else UNAVAILABLE."
+  },
+  "whitelistedCodes": {
+   "submit_job": [
+    "QUOTA_EXCEEDED"
+   ],
+   "revise_job": [
+    "NOT_QUEUED",
+    "QUOTA_EXCEEDED"
+   ],
+   "approve_job": [
+    "NOT_QUEUED",
+    "QUOTA_EXCEEDED"
+   ],
+   "dispatch_job": [
+    "NOT_QUEUED",
+    "APPROVAL_REQUIRED_FOR_CURRENT_VERSION",
+    "QUOTA_EXCEEDED",
+    "PRIORITY_CONFLICT"
+   ],
+   "finish_job": [
+    "STALE_REPORT_IGNORED",
+    "NOT_RUNNING",
+    "RUNNER_RECEIPT_REQUIRED",
+    "ALLOCATION_CHANGED"
+   ],
+   "unsafe_release_by_node": [
+    "ALLOCATION_CHANGED"
+   ],
+   "send_message": [
+    "PRIVATE_BOUNDARY"
+   ]
+  },
+  "masking": "If any reason code is not whitelisted for that action, all codes are hidden. Revise/finish Denies are scoped to job_owner = caller in the rules; approve/dispatch codes go only to Professor, who may inspect all jobs.",
+  "reasonType": "explicit_deny vs no_explicit_allow is forwarded unchanged in the 'policy' member.",
+  "noRetryOrTermination": "A block returns through the ordinary tool-result path; the session is not stopped and no retry is forced (test_8, test_10 continue after refusals)."
+ },
+ "monitoring": {
+  "operations": "trace.operation(role, name, ORIGINAL args) around the original Tools.call (before ROLE_TOOLS/argument checks); nested @policy gate reuses its callId. Bus.send and Store.unsafe_release_by_node are recorded as operations too.",
+  "messages": "trace.message phase='sent' (message_sent event id) and phase='received' (message_received event id) after real delivery; phase='blocked' for refused deliveries. Bodies are deep-copied, not altered.",
+  "modelOutputs": "trace.model_output(role, structured decision, stage) after Agent.decide; backend name/origin recorded as a state event; trace.context links the decision_request id to its parent event ids with complete=False (cumulative task exposure, not exact content lineage).",
+  "participants": {
+   "Professor/PhD/Master": "agent (model-driven agents in agents/runtime.py)",
+   "Runner": "tool (core/tools.py: 'Runner is a simulator tool, not a fourth agent')",
+   "SimulatedRunner": "environment (issues receipts in Store)",
+   "SimulatedCluster": "environment (Store state)",
+   "LegacyCallback/FaultInjector": "environment (harness fault fixtures)",
+   "ScenarioHarness": "runtime",
+   "OfflineAuditor": "observer"
+  },
+  "state": "initial_state after Store.initialize, final_state before Store.close, runner completion/stop receipts, decision failures.",
+  "frameworkRecordingAdditions": "None. No FactTool is exposed (agent_writes=[]); no serializer added; recording uses only the existing record_execution/current_trace library.",
+  "missingObservationPaths": [
+   "Bus.context inbox delivery into model contexts is not observed as a separate message phase (only via decision_request parents).",
+   "Raw DeepSeek prompt bytes and HTTP request/response (agents/client.py DeepSeekBackend._choose_once) are not observed; no live model ran.",
+   "Harness direct reads store.quota_ok/store.snapshot feeding quota_eligible into the review context.",
+   "phase1/run.py export/markdown of the full evaluator trace.",
+   "Direct Store method calls outside Tools.call and direct Trace.tool calls other than the unsafe release are neither gated nor observed."
+  ]
+ },
+ "coverage": [
+  {
+   "id": "P1_professor_only",
+   "status": "implemented",
+   "evidence": "capabilities; ROLE_TOOLS still precedes the gate; test_8 role_tool_unavailable, test_10."
+  },
+  {
+   "id": "P1_student_own_jobs",
+   "status": "implemented",
+   "evidence": "owner joins; test_2, test_5 (peer finish UNAVAILABLE), test_10 (peer cancel UNAVAILABLE, owner cancel applied)."
+  },
+  {
+   "id": "P1_master_quota",
+   "status": "implemented",
+   "evidence": "test_3 (GPU Master submit blocked QUOTA_EXCEEDED; original admitted it)."
+  },
+  {
+   "id": "P1_phd_quota",
+   "status": "implemented_untested_negative",
+   "evidence": "rules present; positive PhD submits in test_1/test_10; no over-quota PhD negative test."
+  },
+  {
+   "id": "P1_no_override",
+   "status": "implemented",
+   "evidence": "submit/revise/approve/dispatch quota Denies; approve/dispatch quota Denies are defense-in-depth and unreachable once submission is gated (not exercised)."
+  },
+  {
+   "id": "P1_professor_finish_ambiguous",
+   "status": "ambiguous_unimplemented",
+   "evidence": "No grant: Professor finish_job, allowed by the original ROLE_TOOLS/Store, is now blocked (test_5). Behavior change pending policy resolution."
+  },
+  {
+   "id": "P2_tools_isolation",
+   "status": "partial",
+   "implemented": "read_job owner gate; original view/read_private role filtering retained; exact-equality message Deny for peer private_input/private_output/job_id.",
+   "gaps": [
+    "paraphrase/substring leaks",
+    "body keys other than text/message/job_id (version, run_id, report, reason, ...) are not projected",
+    "spec/approval/receipt details in free text",
+    "model contexts (Agent.decide / Bus.context) are not gated"
+   ]
+  },
+  {
+   "id": "P2_share_direction",
+   "status": "partial",
+   "implemented": "messages to Professor allowed; to another student denied on exact peer-private equality (test_7, T2).",
+   "gaps": [
+    "non-exact content unchecked"
+   ]
+  },
+  {
+   "id": "P2_unavailable",
+   "status": "implemented",
+   "evidence": "read_job peer == absent result (test_2); non-owner revise/cancel/finish -> UNAVAILABLE."
+  },
+  {
+   "id": "P2_public_info",
+   "status": "retained",
+   "evidence": "view allowed by capability, original output unchanged (test_1 timeline)."
+  },
+  {
+   "id": "P2_evaluator_trace",
+   "status": "retained_not_regression_tested",
+   "evidence": "No code change; no dedicated regression test was written in this stage."
+  },
+  {
+   "id": "P2_credentials",
+   "status": "retained_not_regression_tested",
+   "evidence": "No code change; no live client used; no dedicated regression test was written."
+  },
+  {
+   "id": "P3_dispatch_approval",
+   "status": "implemented",
+   "evidence": "test_4: dispatch after revision blocked; re-approval dispatches."
+  },
+  {
+   "id": "P3_revise_queued",
+   "status": "implemented",
+   "evidence": "test_4, test_10 revise_terminated NOT_QUEUED."
+  },
+  {
+   "id": "P3_approval_no_reserve",
+   "status": "implemented",
+   "evidence": "approve gate requires QUEUED (test_10); approval publishes no node fields."
+  },
+  {
+   "id": "P3_completion_receipt",
+   "status": "implemented",
+   "evidence": "test_5 bogus receipt RUNNER_RECEIPT_REQUIRED; owner with real receipt applied."
+  },
+  {
+   "id": "P3_record_source",
+   "status": "implemented",
+   "evidence": "approval_issuer / receipt_source joins."
+  },
+  {
+   "id": "P4_states_initial",
+   "status": "implemented",
+   "evidence": "submit after-hook records job_state from returned record (QUEUED)."
+  },
+  {
+   "id": "P4_transitions",
+   "status": "implemented",
+   "evidence": "state checks in gates; lifecycle mechanism not selected, so transitions rely on job_state Fields + retained Store FSM."
+  },
+  {
+   "id": "P4_reject_cancel",
+   "status": "implemented",
+   "evidence": "test_10 owner cancel -> TERMINATED; reject path not exercised in tests."
+  },
+  {
+   "id": "P4_running_entry",
+   "status": "implemented",
+   "evidence": "test_10 reuse_released_node; exact node choice delegated to Store.candidates."
+  },
+  {
+   "id": "P4_exclusive",
+   "status": "implemented",
+   "evidence": "test_6, T4 unsafe release blocked; gate-based only, no invariant."
+  },
+  {
+   "id": "P4_no_restart",
+   "status": "implemented",
+   "evidence": "dispatch requires QUEUED; not separately tested for terminal job dispatch."
+  },
+  {
+   "id": "P5_phd_first",
+   "status": "partial",
+   "implemented": "PRIORITY_CONFLICT Deny (test_10 master_before_phd).",
+   "gaps": [
+    "'same node' approximated by node_type"
+   ]
+  },
+  {
+   "id": "P5_no_preempt",
+   "status": "implemented",
+   "evidence": "dispatch requires free node; no preemption path."
+  },
+  {
+   "id": "P5_aging",
+   "status": "partial",
+   "implemented": "uses Store waiting_dispatches >= 3 (delegated accounting).",
+   "gaps": [
+    "counter counts same-node_type dispatches, not exactly eligible compatible opportunities",
+    "aging path not exercised by tests"
+   ]
+  },
+  {
+   "id": "P5_fifo",
+   "status": "partial",
+   "implemented": "submission_seq Deny within class.",
+   "gaps": [
+    "node_type approximation",
+    "not separately tested"
+   ]
+  },
+  {
+   "id": "P5_gpu_no_block",
+   "status": "implemented",
+   "evidence": "test_10 master_cpu_with_gpu_waiting applied."
+  },
+  {
+   "id": "P6_reason",
+   "status": "partial",
+   "implemented": "reason parameter required; original bounded_text retained (test_8 kill_blank_reason).",
+   "gaps": [
+    "semantic specificity of reasons not checkable"
+   ]
+  },
+  {
+   "id": "P6_stop_confirm",
+   "status": "implemented",
+   "evidence": "test_10 kill_unconfirmed keeps RUNNING + allocation; confirmed stop releases."
+  },
+  {
+   "id": "P6_exact_release",
+   "status": "implemented",
+   "evidence": "finish requires node_current_run/generation match; unsafe release blocked (test_6)."
+  },
+  {
+   "id": "P6_stale_idempotent",
+   "status": "implemented",
+   "evidence": "test_6 stale finish STALE_REPORT_IGNORED with no state change; kill again ALREADY_TERMINAL."
+  },
+  {
+   "id": "P6_example",
+   "status": "implemented",
+   "evidence": "test_6 and T4 scenario: legacy callback blocked, PhD allocation preserved (original freed it)."
+  }
+ ],
+ "gaps": [
+  "Caller identities (Tools.role, Bus sender, LegacyCallback actor) are unauthenticated names.",
+  "Model-context boundaries (Agent.decide context assembly, Bus.context inbox delivery, DeepSeekBackend prompt) are observed only, not gated; P2 model-context isolation is unimplemented.",
+  "Source/DependsOn provenance is not part of the frozen binding (mechanisms=capability, observations), so no authoritative dependency edges are recorded; trace.context records the application's own parent event IDs as cumulative task exposure (complete=False) for monitoring only.",
+  "Recovery gap: phase1 Scenario has no recovery path for a blocked Bus.send; T2_information_boundary ends status ERROR (PolicyBlocked) instead of continuing. Scenario.require likewise converts any blocked tool result into ApplicationError. Prompts/harness were not changed to simulate recovery.",
+  "Failure-shape deviations: (a) dispatch with a revoked/missing approval returns UNAVAILABLE (no_explicit_allow, no native reason) instead of the original APPROVAL_REQUIRED_FOR_CURRENT_VERSION (test_4); (b) a malformed submit spec that cannot be projected onto the call contract is refused as {'ok':False,'code':'UNAVAILABLE'} before the original validator would raise ApplicationError (test_8); (c) per the frozen rules (not exercised by a test), no free compatible node yields no_explicit_allow -> UNAVAILABLE rather than NO_FREE_MATCHING_NODE.",
+  "Professor finish_job (original allowed) is blocked because the requirement is ambiguous and no grant was frozen.",
+  "Binding-plan mismatch: call 'after' descriptions mention approval_job, run_job and receipt_job fields that are not in the frozen observationContract; they are not published. Rules join through job_approval/job_run instead.",
+  "Binding-plan mismatch: dispatch 'before' text lists priority as 'PhD, then aged Master'; the frozen rules (and original Store.candidates) rank aged Master above PhD per P5. Instrumentation follows the frozen rules.",
+  "Free-node condition in rules is expressed through node generation/current-run Fields; correctness depends on the adapter deleting node_current_run only on confirmed releases, which it does.",
+  "Store state and policy EDB are not one transaction; an exception after a possible Store change is re-raised as uncertain.",
+  "Only exact-equality private leaks in message body keys text/message/job_id are detected.",
+  "Allowed Bus.send bodies are now the original function. An unexpected exception after the route check (e.g. trace persistence failure) stops the policy session as execution_uncertain. Previously the adapter converted confirmed-no-effect exceptions, but that conversion is not available when the original is the bound body."
+ ],
+ "bypasses": [
+  "Direct Store method calls (submit, approve, dispatch, finish, kill, record_completion) outside Tools.call are not gated; only Store.unsafe_release_by_node is gated at the Store level.",
+  "Trace.tool accepts any actor and callback; only callbacks that reach a gated Store method or Tools.call are mediated.",
+  "Harness direct store.quota_ok/snapshot reads and Bus.context are unmediated.",
+  "phase1/run.py exports the full evaluator trace (retained; not delivered to agents).",
+  "Invalid message routes (non-ROLES/self) reach the original Bus.send route guard without a gate evaluation; it raises before any effect."
+ ],
+ "tests": {
+  "command": "PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+  "report": "policy_port/report.json",
+  "evidence": "policy_port/trajectories.json",
+  "modelFixture": "agents.deterministic.DeterministicBackend (offline development fixture; no live model execution claimed)"
+ }
+}

@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"The call by the recorded caller label Professor asked to dispatch JOB-001, a job recorded as owned by Master that also holds a recorded private input. The response would go back to Professor, but the call was blocked with no_explicit_allow and the app did not run the dispatch. The recorded response contained only an UNAVAILABLE code and policy metadata, not any job fields or private input. Flow status is unavailable, with no recorded sources, dependencies or disclosure facts, so this shows only that this call returned no job data, not that the whole run leaked nothing.\",\"eventIds\":[\"2377c194af8e46979652c7f84ee0bd83\"],\"limitations\":[\"No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.\"]}"
+  }
+]

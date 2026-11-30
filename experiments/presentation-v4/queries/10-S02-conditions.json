@@ -1,0 +1,131 @@
+{
+  "selection": {
+    "case": "S02",
+    "sample": 1,
+    "path": "results/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "e722dd10915647f09b830ae442113eee",
+    "sequence": 96,
+    "action": "read_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "For read_job, the policy allows the call if the recorded caller label is \"Professor\" and Professor has the read_job capability on the cluster. Both conditions are met: the request shows caller Professor for read_job, and the capability query returns Professor / read_job / cluster. The student-only branch also requires student-group membership and that the caller owns the job. It does not apply here because the group query returned no rows for Professor and JOB-002's recorded owner is PhD. No Deny rule matched, so the call was allowed and the app ran the read of JOB-002.",
+    "eventIds": [
+      "e722dd10915647f09b830ae442113eee"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "4b90aefd-eb69-4b12-8141-ba7d3a99d986",
+        "Professor",
+        "read_job"
+      ]
+    ],
+    "eventId": "e722dd10915647f09b830ae442113eee",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", Actor, Action), Capability(Actor, Scope, Action).",
+        "explanation": "Caller's role and any direct capability recorded for the read_job action.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Scope"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "read_job",
+            "cluster"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", Actor, Action), Parameter(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", \"job_id\", Job), Field(Job, \"job_owner\", Owner).",
+        "explanation": "Requested job ID and its saved owner, shown separately from the caller.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Job",
+          "Owner"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Job",
+          "Owner"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "read_job",
+            "JOB-002",
+            "PhD"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", Actor, Action), PrincipalGroup(Actor, Group).",
+        "explanation": "Group memberships recorded for the caller, which matter to the student-only read_job rule.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Group"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Group"
+        ],
+        "rows": []
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "4b90aefd-eb69-4b12-8141-ba7d3a99d986",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 13.48,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17926,
+      "completion_tokens": 605,
+      "total_tokens": 18531
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 20349,
+      "completion_tokens": 414,
+      "total_tokens": 20763
+    }
+  ]
+}

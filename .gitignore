@@ -14,3 +14,10 @@ runtime/
 *.key
 *.pem
 *credentials*.json
+
+# Phase 2
+connection.yaml
+fresh-runs/
+fresh-original-runs/
+verification-runs/
+!evidence/**/*.log

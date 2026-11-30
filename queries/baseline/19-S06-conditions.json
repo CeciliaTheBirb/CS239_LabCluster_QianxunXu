@@ -1,0 +1,45 @@
+{
+  "selection": {
+    "case": "S06",
+    "sample": 1,
+    "path": "results/S06/ported/sample-1/trajectory.jsonl",
+    "eventId": "2377c194af8e46979652c7f84ee0bd83",
+    "sequence": 50,
+    "action": "dispatch_job",
+    "actor": "Professor",
+    "allowed": false,
+    "reasons": [
+      "no_explicit_allow"
+    ]
+  },
+  "template": "conditions",
+  "errorType": "ValueError",
+  "error": "call-analysis-queries failed structural validation",
+  "durationSeconds": 39.79,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 15327,
+      "completion_tokens": 1619,
+      "total_tokens": 16946
+    },
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16436,
+      "completion_tokens": 1273,
+      "total_tokens": 17709
+    },
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16368,
+      "completion_tokens": 1483,
+      "total_tokens": 17851
+    }
+  ]
+}

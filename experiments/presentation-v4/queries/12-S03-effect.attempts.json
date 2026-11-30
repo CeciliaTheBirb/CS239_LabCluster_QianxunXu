@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"This call was not refused, was not an app error and does not have an unknown outcome: the policy allowed Master's submit_job, the app ran it and recorded ok: true, creating job JOB-001. The confirmed changes added 11 facts for JOB-001: job_cpu_cores 2, job_memory_gb 4, job_node_type CPU, job_owner Master, job_private_input (the private thesis-data text), job_runtime_minutes 10, job_state QUEUED, job_submission_seq 1, job_task_hash a2d04ace\u2026a694, job_version 1 and job_waiting_dispatches 0. No facts were removed. The app's response also reported outcome AWAITING_REVIEW, the title Master thesis analysis, approval_id null and run_id null, but the policy-fact changes did not capture these values.\",\"eventIds\":[\"79351304f76344f884bf5248d9aee719\"],\"limitations\":[\"The job title, outcome AWAITING_REVIEW and null approval and run IDs appear only in the app's response. They are not among the confirmed policy-fact changes.\",\"Business state outside the captured policy facts was not observed after the operation.\"]}"
+  }
+]

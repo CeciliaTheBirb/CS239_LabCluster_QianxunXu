@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"The app ran this cancel_job operation and it succeeded. It was not a refused call, an app error or an unknown outcome. The policy allowed caller Master to cancel JOB-001, the result was recorded with ok true, JOB-001 was in state TERMINATED, and stop receipt RECEIPT-001 reported confirmed_stopped true from SimulatedRunner. The confirmed changes added JOB-001 job_state TERMINATED and RECEIPT-001's generation 1, kind stop, run RUN-001 and source SimulatedRunner, and removed JOB-001 job_state RUNNING and cpu-1's current run RUN-001.\",\"eventIds\":[\"8bf69506d8784d888096683717c7e86d\"],\"limitations\":[\"The job's recorded outcome text, \\\"Owner cancels experiment\\\", appears only in the returned result. It was not observed as a captured policy fact after the operation.\"]}"
+  }
+]

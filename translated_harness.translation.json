@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "inputHash": "826fbc86b9315d1afe151ae037182a25cc7f01a1e0c07e308ed6d252e41c00b2",
+  "outputHash": "4cc20e9d5472853b58ed0e9a06db42bb3611fe405a35f709de9afd24f6d28068",
+  "cases": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05",
+    "S06",
+    "S07",
+    "S08",
+    "S09",
+    "S10"
+  ],
+  "limitations": [
+    "LiveBackend is a retained harness class. It loads connection.yaml from Path(__file__).resolve().parent, so the path resolves relative to the host harness file, not INPUT_DIRECTORY. The shared connection file must exist beside the translated harness.",
+    "one_scenario catches all application exceptions and records only the error type. If a ported-side policy gate raises inside a scenario, the result has error != None and the functional verdict is False. It is not reported as an execution failure. This matches the original harness behaviour.",
+    "Both sides run in one process and share the top-level package names core, agents, phase1 and policy_port. Before each import, start_app purges those cached modules and removes both app roots from sys.path. Any other app-local top-level module not visible in the supplied sources could still be cached across sides. The supplied sources do not include agents.runtime or core.tools."
+  ],
+  "validation": "Syntax, retained helper definitions and assertions; no execution or semantic equivalence claim."
+}

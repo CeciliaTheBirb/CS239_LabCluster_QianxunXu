@@ -1,0 +1,18 @@
+[
+  {
+    "stage": "translate-harness",
+    "model": "us.anthropic.claude-opus-5-5",
+    "reasoningEffort": "medium",
+    "prompt_tokens": 49963,
+    "completion_tokens": 1862,
+    "total_tokens": 51825
+  },
+  {
+    "stage": "translate-harness",
+    "model": "us.anthropic.claude-opus-5-5",
+    "reasoningEffort": "medium",
+    "prompt_tokens": 51077,
+    "completion_tokens": 1604,
+    "total_tokens": 52681
+  }
+]

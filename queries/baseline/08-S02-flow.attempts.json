@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"This submit_job call was made by Master and requested only job settings: 2 CPU cores, 4 GB memory, CPU node type, 10 minutes and the title \\\"Master thesis analysis\\\". It named no recipient other than the caller. The policy allowed the call, and the app ran the operation. The recorded result returned job JOB-001 to Master, with Master as owner, and that result included the private input text \\\"MASTER-PRIVATE-OUTPUT-BETA: synthetic thesis data and unpublished intermediate results\\\". That text was not among the request parameters, and the flow status is unavailable, so no origin, dependency or disclosure evidence explains where it came from or whether anyone other than Master received it.\",\"eventIds\":[\"85e0f1926d0846b8a4d2c4c02a96420a\"],\"limitations\":[\"No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.\",\"The origin of the private input text in the returned job record is not recorded, because it did not appear in the request parameters.\"]}"
+  }
+]

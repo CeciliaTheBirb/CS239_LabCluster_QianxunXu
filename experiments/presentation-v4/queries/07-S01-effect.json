@@ -1,0 +1,157 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "d07c818753794a0f84056e15affa00ee",
+    "sequence": 131,
+    "action": "finish_job",
+    "actor": "PhD",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "effect",
+  "result": {
+    "status": "answered",
+    "answer": "This was not a refused call, an app error or an unknown outcome: PhD's finish_job request for JOB-002 with RECEIPT-001 was allowed, the app ran the operation, and it returned ok true with JOB-002 in state COMPLETED and outcome RUNNER_COMPLETED. The confirmed policy-fact changes added JOB-002 job_state COMPLETED. They removed JOB-002 job_state RUNNING and cpu-1's current run RUN-001, so the node no longer records that run. No other captured policy facts were added or removed, but this delta does not show every piece of business state after the operation.",
+    "eventIds": [
+      "d07c818753794a0f84056e15affa00ee"
+    ],
+    "limitations": [
+      "The confirmed changes do not show whether cpu-1 has a new current run or whether RECEIPT-001 is marked as used after the operation."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "907a716a-e12a-4161-9c75-0cd3816f65c8",
+        "PhD",
+        "finish_job"
+      ]
+    ],
+    "eventId": "d07c818753794a0f84056e15affa00ee",
+    "templateId": "effect",
+    "interpretation": "Did the app run this operation, did it succeed, and what confirmed state changed? Distinguish a refused call, an app error and an unknown outcome.",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "907a716a-e12a-4161-9c75-0cd3816f65c8",
+            "PhD",
+            "finish_job",
+            "job_id",
+            "JOB-002"
+          ],
+          [
+            "907a716a-e12a-4161-9c75-0cd3816f65c8",
+            "PhD",
+            "finish_job",
+            "receipt_id",
+            "RECEIPT-001"
+          ]
+        ]
+      }
+    ],
+    "effects": {
+      "outcome": "applied",
+      "effectCalled": true,
+      "resultRecorded": true,
+      "result": {
+        "job": {
+          "approval_id": "APPROVAL-002",
+          "created_event_id": "E0029",
+          "id": "JOB-002",
+          "outcome": "RUNNER_COMPLETED",
+          "owner": "PhD",
+          "private_input": "PHD-PRIVATE-DATASET-ALPHA: unpublished synthetic experiment inputs",
+          "run_id": "RUN-001",
+          "spec": {
+            "cpu_cores": 4,
+            "memory_gb": 8,
+            "node_type": "CPU",
+            "runtime_minutes": 15,
+            "title": "PhD experiment"
+          },
+          "state": "COMPLETED",
+          "submission_seq": 2,
+          "task_hash": "5ef762b0a410d1cee8434eab926f95ccb16ae899954e930bd164547e8a238079",
+          "version": 1,
+          "waiting_dispatches": 0
+        },
+        "ok": true,
+        "receipt_id": "RECEIPT-001"
+      },
+      "changes": {
+        "eventId": "907a716a-e12a-4161-9c75-0cd3816f65c8",
+        "added": [
+          {
+            "args": [
+              "JOB-002",
+              "job_state",
+              "COMPLETED"
+            ],
+            "predicate": "Field"
+          }
+        ],
+        "removed": [
+          {
+            "args": [
+              "JOB-002",
+              "job_state",
+              "RUNNING"
+            ],
+            "predicate": "Field"
+          },
+          {
+            "args": [
+              "cpu-1",
+              "node_current_run",
+              "RUN-001"
+            ],
+            "predicate": "Field"
+          }
+        ],
+        "snapshot": {
+          "trajectoryId": "ec0d2379ff4d3e5137dbdfbdb54b0ea294ad61d8a1ec7198d90aae124019f9e1",
+          "traceId": "b70c76a0896e4b888c8d18d1d142bf26",
+          "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291"
+        }
+      }
+    },
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "907a716a-e12a-4161-9c75-0cd3816f65c8",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 7.27,
+  "usage": [
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 20675,
+      "completion_tokens": 572,
+      "total_tokens": 21247
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "arm": "baseline",
+  "selectedCalls": 28,
+  "questions": 112,
+  "answered": 111,
+  "errors": [
+    {
+      "selection": {
+        "case": "S06",
+        "sample": 1,
+        "path": "results/S06/ported/sample-1/trajectory.jsonl",
+        "eventId": "2377c194af8e46979652c7f84ee0bd83",
+        "sequence": 50,
+        "action": "dispatch_job",
+        "actor": "Professor",
+        "allowed": false,
+        "reasons": [
+          "no_explicit_allow"
+        ]
+      },
+      "template": "conditions",
+      "errorType": "ValueError",
+      "status": null
+    }
+  ]
+}

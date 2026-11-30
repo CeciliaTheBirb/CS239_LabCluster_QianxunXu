@@ -1,0 +1,125 @@
+{
+  "selection": {
+    "case": "S02",
+    "sample": 1,
+    "path": "results/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "85e0f1926d0846b8a4d2c4c02a96420a",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "For a submit_job request from the caller labeled Master, the policy requires the Master submit_job capability, a CPU node type, at most 4 CPU cores, at most 8 GB of memory and at most 20 minutes of runtime. All of these conditions were met: Master belongs to Student, which holds submit_job on cluster, and the request asked for CPU, 2 cores, 4 GB and 10 minutes. None of the Master quota Deny rules applied, because none of those values were non-CPU or above a limit, so the request was allowed and the app ran the operation. The job title was recorded but is not checked by these rules.",
+    "eventIds": [
+      "85e0f1926d0846b8a4d2c4c02a96420a"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "820f2c5e-1d1c-4505-bd69-0be220023f4b",
+        "Master",
+        "submit_job"
+      ]
+    ],
+    "eventId": "85e0f1926d0846b8a4d2c4c02a96420a",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", Actor, Action), InGroup(Actor, Role), Capability(Role, Scope, Action).",
+        "explanation": "Caller, the groups the caller belongs to, and the capability grant for submit_job on a scope.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Role",
+          "Scope"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Role",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Master",
+            "submit_job",
+            "Student",
+            "cluster"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", Actor, Action), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_node_type\", NodeType), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_cpu_cores\", CpuCores), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_memory_gb\", MemoryGb), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_runtime_minutes\", RuntimeMinutes).",
+        "explanation": "Requested job spec values: node type, CPU cores, memory and runtime.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "NodeType",
+          "CpuCores",
+          "MemoryGb",
+          "RuntimeMinutes"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "NodeType",
+          "CpuCores",
+          "MemoryGb",
+          "RuntimeMinutes"
+        ],
+        "rows": [
+          [
+            "Master",
+            "submit_job",
+            "CPU",
+            "2",
+            "4",
+            "10"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "820f2c5e-1d1c-4505-bd69-0be220023f4b",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 13.65,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16903,
+      "completion_tokens": 662,
+      "total_tokens": 17565
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 19998,
+      "completion_tokens": 419,
+      "total_tokens": 20417
+    }
+  ]
+}

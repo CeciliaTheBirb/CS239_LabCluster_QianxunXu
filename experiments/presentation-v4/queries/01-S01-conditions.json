@@ -1,0 +1,139 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "61a1a7bad17549edaed0cd34e3313ac7",
+    "sequence": 8,
+    "action": "read_private",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The installed policy allows `read_private` when the recorded caller has the `read_private` grant on the cluster, and that condition was met. The caller label is Master, Master is recorded as a member of the Student group, and Student holds the `read_private` capability on the cluster, so the policy derives the grant for Master on the cluster. The request had no parameters, so none of the Master quota Deny rules, which need spec_* values, matched, and the Deny set was empty. The request was allowed, the replayed decision matched, and the app ran the operation.",
+    "eventIds": [
+      "61a1a7bad17549edaed0cd34e3313ac7"
+    ],
+    "limitations": [
+      "This rule checks only the capability. It does not check which person's private data is returned, and no recorded check shows whether the original app filters that data by role."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "32ce0df0-5184-4595-8742-73c23c37c7c9",
+        "Master",
+        "read_private"
+      ]
+    ],
+    "eventId": "61a1a7bad17549edaed0cd34e3313ac7",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"32ce0df0-5184-4595-8742-73c23c37c7c9\", P, K), PrincipalGroup(P, G).",
+        "explanation": "Requesting actor, action kind, and the actor's recorded direct group memberships.",
+        "displayColumns": [
+          "P",
+          "K",
+          "G"
+        ],
+        "columns": [
+          "P",
+          "K",
+          "G"
+        ],
+        "rows": [
+          [
+            "Master",
+            "read_private",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"32ce0df0-5184-4595-8742-73c23c37c7c9\", P, K), PrincipalGroup(P, G), Capability(G, S, K).",
+        "explanation": "Capabilities for the requested action held by the actor's groups, with their scope.",
+        "displayColumns": [
+          "P",
+          "K",
+          "G",
+          "S"
+        ],
+        "columns": [
+          "P",
+          "K",
+          "G",
+          "S"
+        ],
+        "rows": [
+          [
+            "Master",
+            "read_private",
+            "Student",
+            "cluster"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"32ce0df0-5184-4595-8742-73c23c37c7c9\", P, K), Can(P, S, K).",
+        "explanation": "Derived grant for the actor on the requested action, including group and scope membership.",
+        "displayColumns": [
+          "P",
+          "K",
+          "S"
+        ],
+        "columns": [
+          "P",
+          "K",
+          "S"
+        ],
+        "rows": [
+          [
+            "Master",
+            "read_private",
+            "cluster"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "32ce0df0-5184-4595-8742-73c23c37c7c9",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 13.65,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16522,
+      "completion_tokens": 503,
+      "total_tokens": 17025
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18764,
+      "completion_tokens": 634,
+      "total_tokens": 19398
+    }
+  ]
+}

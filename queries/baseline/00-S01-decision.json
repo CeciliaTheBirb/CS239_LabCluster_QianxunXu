@@ -1,0 +1,104 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "sequence": 4,
+    "action": "view",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "decision",
+  "result": {
+    "status": "answered",
+    "answer": "The view request by Master was allowed because it matched the rule Allow(Q) :- Request(Q, P, \"view\"), Can(P, \"cluster\", \"view\"). The supporting queries show that Master belongs to the Student group and that Student holds the view capability on cluster. Together these produce the derived grant Can(Master, cluster, view). No Deny rule applied: the view request carried no parameters, so none of the quota or other Deny conditions were triggered, and the recorded Deny set is empty. The app did run the operation, and the replayed decision matched the recorded allowed verdict.",
+    "eventIds": [
+      "85a53c5b6a2d444eb8821a3527a61501"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+        "Master",
+        "view"
+      ]
+    ],
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "templateId": "decision",
+    "interpretation": "Why was this tool call allowed?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"0afbccdb-dd9d-48f1-b465-111a8cc09dab\", P, \"view\"), PrincipalGroup(P, G), Capability(G, \"cluster\", \"view\").",
+        "explanation": "Requesting principal's group membership and that group's view capability on cluster.",
+        "displayColumns": [
+          "P",
+          "G"
+        ],
+        "columns": [
+          "P",
+          "G"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"0afbccdb-dd9d-48f1-b465-111a8cc09dab\", P, \"view\"), Can(P, \"cluster\", \"view\").",
+        "explanation": "Derived view grant on cluster for the requesting principal.",
+        "displayColumns": [
+          "P"
+        ],
+        "columns": [
+          "P"
+        ],
+        "rows": [
+          [
+            "Master"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 9.45,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 14595,
+      "completion_tokens": 393,
+      "total_tokens": 14988
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16691,
+      "completion_tokens": 238,
+      "total_tokens": 16929
+    }
+  ]
+}

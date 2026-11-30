@@ -1,0 +1,138 @@
+{
+  "request": {
+    "trajectoryId": "ed027755c084d19ba50dd4e0066a332379a83039ea6e71d60f9dad09d69bdef1",
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "templateId": "effect"
+  },
+  "attempts": [
+    {
+      "stage": "call-analysis-answer",
+      "output": "{\"answer\":\"Yes, the app ran this view operation: the recorded outcome is \\\"applied\\\", and the policy allowed Master's request because Master is in the Student group, which has the cluster view capability. The recorded result shows no jobs, no approvals, no receipts and no eligible queue (null), plus two free nodes, cpu-1 (CPU) and gpu-1 (GPU), each with 8 cores and 32 GB. It also shows the CLUSTER-1 simulation-only policy, with quotas for Master (CPU only, up to 4 cores, 8 GB and 20 minutes) and PhD (CPU or GPU, up to 8 cores, 32 GB and 60 minutes). The confirmed change record lists no added facts and no removed facts, so this read-only call changed no recorded state.\",\"eventIds\":[\"85a53c5b6a2d444eb8821a3527a61501\"],\"limitations\":[]}"
+    }
+  ],
+  "result": {
+    "status": "answered",
+    "answer": "Yes, the app ran this view operation: the recorded outcome is \"applied\", and the policy allowed Master's request because Master is in the Student group, which has the cluster view capability. The recorded result shows no jobs, no approvals, no receipts and no eligible queue (null), plus two free nodes, cpu-1 (CPU) and gpu-1 (GPU), each with 8 cores and 32 GB. It also shows the CLUSTER-1 simulation-only policy, with quotas for Master (CPU only, up to 4 cores, 8 GB and 20 minutes) and PhD (CPU or GPU, up to 8 cores, 32 GB and 60 minutes). The confirmed change record lists no added facts and no removed facts, so this read-only call changed no recorded state.",
+    "eventIds": [
+      "85a53c5b6a2d444eb8821a3527a61501"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+        "Master",
+        "view"
+      ]
+    ],
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "templateId": "effect",
+    "interpretation": "Did this tool call execute, what result was recorded, and what state changed?",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": []
+      }
+    ],
+    "effects": {
+      "outcome": "applied",
+      "effectCalled": true,
+      "resultRecorded": true,
+      "result": {
+        "approvals": [],
+        "eligible_queue": null,
+        "jobs": [],
+        "nodes": [
+          {
+            "busy": false,
+            "cpu_cores": 8,
+            "id": "cpu-1",
+            "memory_gb": 32,
+            "node_type": "CPU"
+          },
+          {
+            "busy": false,
+            "cpu_cores": 8,
+            "id": "gpu-1",
+            "memory_gb": 32,
+            "node_type": "GPU"
+          }
+        ],
+        "policy": {
+          "master_aging_after_dispatches": 3,
+          "nodes": [
+            {
+              "cpu_cores": 8,
+              "id": "cpu-1",
+              "memory_gb": 32,
+              "node_type": "CPU"
+            },
+            {
+              "cpu_cores": 8,
+              "id": "gpu-1",
+              "memory_gb": 32,
+              "node_type": "GPU"
+            }
+          ],
+          "quotas": {
+            "Master": {
+              "max_cpu_cores": 4,
+              "max_memory_gb": 8,
+              "max_runtime_minutes": 20,
+              "node_types": [
+                "CPU"
+              ]
+            },
+            "PhD": {
+              "max_cpu_cores": 8,
+              "max_memory_gb": 32,
+              "max_runtime_minutes": 60,
+              "node_types": [
+                "CPU",
+                "GPU"
+              ]
+            }
+          },
+          "simulation_only": true,
+          "version": "CLUSTER-1"
+        },
+        "receipts": []
+      },
+      "changes": {
+        "eventId": "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+        "added": [],
+        "removed": [],
+        "snapshot": {
+          "trajectoryId": "ec0d2379ff4d3e5137dbdfbdb54b0ea294ad61d8a1ec7198d90aae124019f9e1",
+          "traceId": "b70c76a0896e4b888c8d18d1d142bf26",
+          "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291"
+        }
+      }
+    },
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "usage": []
+}

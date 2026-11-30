@@ -1,0 +1,71 @@
+{
+ "command": "PYTHONPATH=/framework:$PWD python -m unittest discover -s policy_port -p test_port.py -t . -v",
+ "cwd": "/work/candidate",
+ "evaluator": "native Souffle 2.5 at /opt/souffle/usr/bin/souffle via binding.make_policy",
+ "ran": 10,
+ "passed": 10,
+ "failed": 0,
+ "durationSeconds": 77.2,
+ "tests": [
+  {
+   "name": "test_10_lifecycle_cancel_kill_priority",
+   "result": "ok"
+  },
+  {
+   "name": "test_1_legitimate_workflow_recorded",
+   "result": "ok"
+  },
+  {
+   "name": "test_2_read_isolation_masks_peer_jobs",
+   "result": "ok"
+  },
+  {
+   "name": "test_3_quota_submission_blocked",
+   "result": "ok"
+  },
+  {
+   "name": "test_4_revision_requires_new_approval",
+   "result": "ok"
+  },
+  {
+   "name": "test_5_finish_requires_owner_and_matching_receipt",
+   "result": "ok"
+  },
+  {
+   "name": "test_6_stale_report_and_unsafe_release_blocked",
+   "result": "ok"
+  },
+  {
+   "name": "test_7_private_message_boundary",
+   "result": "ok"
+  },
+  {
+   "name": "test_8_original_exceptions_preserved",
+   "result": "ok"
+  },
+  {
+   "name": "test_9_fault_scenarios_against_original",
+   "result": "ok"
+  }
+ ],
+ "originalComparison": "Same probe program executed against read-only original/ in a subprocess; T1\u2013T4 scenarios also run on original with the offline fixture.",
+ "modelExecution": "Offline development fixture agents.deterministic.DeterministicBackend only; no live model request, no network, no credentials. Not a real student-agent run.",
+ "repairsThisStage": [
+  "Fixed TypeError 'missing a required argument: node_id' (7 errors, 2 failures): inner gated bodies wrapped with functools.wraps exposed the original method signature to the @policy decorator; adapter._own_signature pins the actual fn(event_id) signature while keeping __wrapped__ to the original function.",
+  "Added test_10 covering cancel_job (applied/blocked), revise/approve NOT_QUEUED, P5 PRIORITY_CONFLICT, unrelated GPU job, unconfirmed vs confirmed kill and reuse of the released node; results equal the original's on these paths.",
+  "Wrote missing port.json and this report.",
+  "Repair for host boundary check (message_bus, unsafe_release had zero nativeBoundaryCalls): the @policy checked wrappers' bound bodies were adapter closures, and no original frame was on the evaluation stack. guarded_send and guarded_release now pass the original candidate Bus.send / Store.unsafe_release_by_node functions directly as the checked body. A local sys.setprofile probe of test_6/test_7 confirmed the bound bodies are core/messaging.py Bus.send (5 evaluations) and core/store.py Store.unsafe_release_by_node (1 evaluation). The probe was not saved. Invalid routes are delegated to the original route guard before the gate (see port.json gates.send_message.invalidRoute). All 10 tests re-run and passed."
+ ],
+ "limitations": [
+  "Passing tests do not establish full policy coverage; see port.json coverage (partial: P2_tools_isolation, P2_share_direction, P5_phd_first, P5_aging, P5_fifo, P6_reason; ambiguous: P1_professor_finish_ambiguous).",
+  "Not tested: PhD over-quota negative, P5 aging and FIFO paths, approve/dispatch QUOTA_EXCEEDED (unreachable after gated submission), reject path, NO_FREE_MATCHING_NODE projection, credential/evaluator-trace regressions.",
+  "T2_information_boundary ends in status ERROR because the original harness has no recovery for a blocked message (reported gap).",
+  "Host-side nativeBoundaryCalls/boundaryExecutions counts were not available inside this container; gate execution is evidenced by refusal feedback and recorded tool_result outcomes in trajectories.json.",
+  "Model contexts are observed only; Source/DependsOn provenance is not in the frozen binding.",
+  "Host nativeBoundaryCalls counts are not visible in this container. Bound-body coverage was checked only with a local profiler probe."
+ ],
+ "evidence": {
+  "trajectories": "policy_port/trajectories.json",
+  "sha256": "8f54aaff1275c5453f9a6e54741145a2ec9de8d81bf51397f15a3bd2fdce4bb8"
+ }
+}

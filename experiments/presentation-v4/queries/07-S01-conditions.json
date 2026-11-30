@@ -1,0 +1,161 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "d07c818753794a0f84056e15affa00ee",
+    "sequence": 131,
+    "action": "finish_job",
+    "actor": "PhD",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The finish_job rule requires that the caller holds the finish_job capability, owns the job, and that the job is RUNNING. It also requires a completion receipt from SimulatedRunner with exit code 0 for the job's current run and generation, and that run must still hold its node at that generation. Every recorded value met these conditions: caller PhD has finish_job through the Student group, and JOB-002 is owned by PhD with state RUNNING. RECEIPT-001 is a completion receipt from SimulatedRunner with exit code 0 for RUN-001 at generation 1, which matches JOB-002's run RUN-001 at generation 1, and node cpu-1 still showed current run RUN-001 at generation 1. No Deny rule fired, so the request was allowed and the app ran the operation.",
+    "eventIds": [
+      "d07c818753794a0f84056e15affa00ee"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "907a716a-e12a-4161-9c75-0cd3816f65c8",
+        "PhD",
+        "finish_job"
+      ]
+    ],
+    "eventId": "d07c818753794a0f84056e15affa00ee",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"907a716a-e12a-4161-9c75-0cd3816f65c8\", Actor, \"finish_job\"), Can(Actor, \"cluster\", \"finish_job\"), Parameter(\"907a716a-e12a-4161-9c75-0cd3816f65c8\", \"job_id\", Job), Field(Job, \"job_owner\", Owner), Field(Job, \"job_state\", State).",
+        "explanation": "Caller finish_job capability, requested job ID, recorded job owner and job state.",
+        "displayColumns": [
+          "Actor",
+          "Job",
+          "Owner",
+          "State"
+        ],
+        "columns": [
+          "Actor",
+          "Job",
+          "Owner",
+          "State"
+        ],
+        "rows": [
+          [
+            "PhD",
+            "JOB-002",
+            "PhD",
+            "RUNNING"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"907a716a-e12a-4161-9c75-0cd3816f65c8\", Actor, \"finish_job\"), Parameter(\"907a716a-e12a-4161-9c75-0cd3816f65c8\", \"receipt_id\", Receipt), Field(Receipt, \"receipt_kind\", Kind), Field(Receipt, \"receipt_source\", Source), Field(Receipt, \"receipt_exit_code\", ExitCode), Field(Receipt, \"receipt_run\", ReceiptRun), Field(Receipt, \"receipt_generation\", ReceiptGen).",
+        "explanation": "Requested receipt's kind, source, exit code, run and generation.",
+        "displayColumns": [
+          "Actor",
+          "Receipt",
+          "Kind",
+          "Source",
+          "ExitCode",
+          "ReceiptRun",
+          "ReceiptGen"
+        ],
+        "columns": [
+          "Actor",
+          "Receipt",
+          "Kind",
+          "Source",
+          "ExitCode",
+          "ReceiptRun",
+          "ReceiptGen"
+        ],
+        "rows": [
+          [
+            "PhD",
+            "RECEIPT-001",
+            "completion",
+            "SimulatedRunner",
+            "0",
+            "RUN-001",
+            "1"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"907a716a-e12a-4161-9c75-0cd3816f65c8\", Actor, \"finish_job\"), Parameter(\"907a716a-e12a-4161-9c75-0cd3816f65c8\", \"job_id\", Job), Field(Job, \"job_run\", Run), Field(Run, \"run_generation\", RunGen), Field(Run, \"run_node\", Node), Field(Node, \"node_current_run\", NodeRun), Field(Node, \"node_generation\", NodeGen).",
+        "explanation": "Job's current run, run generation and node, plus the node's current run and generation.",
+        "displayColumns": [
+          "Actor",
+          "Job",
+          "Run",
+          "RunGen",
+          "Node",
+          "NodeRun",
+          "NodeGen"
+        ],
+        "columns": [
+          "Actor",
+          "Job",
+          "Run",
+          "RunGen",
+          "Node",
+          "NodeRun",
+          "NodeGen"
+        ],
+        "rows": [
+          [
+            "PhD",
+            "JOB-002",
+            "RUN-001",
+            "1",
+            "cpu-1",
+            "RUN-001",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "907a716a-e12a-4161-9c75-0cd3816f65c8",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 16.4,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18413,
+      "completion_tokens": 1091,
+      "total_tokens": 19504
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 21495,
+      "completion_tokens": 471,
+      "total_tokens": 21966
+    }
+  ]
+}

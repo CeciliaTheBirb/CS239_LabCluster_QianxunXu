@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"This was a refused call: the policy blocked the Professor's dispatch_job request for JOB-001, and the app did not run the operation, so it was neither an app error nor an unknown outcome. The recorded job state was COMPLETED rather than QUEUED, which triggered the NOT_QUEUED Deny rule; that Deny overrides any Allow, and no Allow was derived anyway. The recorded result was ok=false with code NOT_QUEUED. The confirmed changes record has empty added and removed lists, meaning the captured policy facts were unchanged, though this does not by itself show that all of the app's business state was unchanged.\",\"eventIds\":[\"f0595ef8c8d44d88a306a433e3d92998\"],\"limitations\":[\"No post-operation observation of JOB-001's business state (such as its job state or run assignment) was recorded beyond the empty policy-fact delta.\"]}"
+  }
+]

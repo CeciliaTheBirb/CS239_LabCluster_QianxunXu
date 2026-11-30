@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"The call was not refused and did not fail with an app error. The Runner was allowed to call record_completion for RUN-001, the app ran the operation, and the recorded outcome is applied with ok: true. The result is completion receipt RECEIPT-001 for JOB-002 on cpu-1, with exit code 0 and generation 1. The confirmed changes added six receipt facts and removed none: receipt_kind completion, receipt_source SimulatedRunner, receipt_exit_code 0, receipt_run RUN-001, receipt_generation 1 and receipt_private_output; no change to JOB-002's RUNNING state or cpu-1's current run was recorded.\",\"eventIds\":[\"e6c076b8bc154082a6e4a904f8804d2d\"],\"limitations\":[\"The result's job_id, node_id, task_hash and created_event_id for RECEIPT-001 were not captured as added policy facts, so those links are confirmed only by the returned result.\",\"The empty removal list covers only the captured policy facts; other business state in the app after the operation was not observed.\"]}"
+  }
+]

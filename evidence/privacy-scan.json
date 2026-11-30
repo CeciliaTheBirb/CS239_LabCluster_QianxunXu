@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "checked": "Selected package text and filenames; API-key signatures, private connection files, machine paths, URL host kinds and email-domain fixtures inspected.",
+  "findings": 0,
+  "emailDomains": [
+    "example.invalid",
+    "external.invalid"
+  ],
+  "excluded": [
+    "connection.yaml",
+    ".env files",
+    "source Git metadata",
+    "Python caches",
+    "unrelated application runs"
+  ],
+  "limitation": "A pattern scan is evidence of these checks, not a proof that every possible secret format is recognized."
+}

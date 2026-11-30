@@ -1,0 +1,159 @@
+{
+  "selection": {
+    "case": "S06",
+    "sample": 1,
+    "path": "results/S06/ported/sample-1/trajectory.jsonl",
+    "eventId": "3ef5dabc609349bcaba7e712686baa52",
+    "sequence": 46,
+    "action": "revise_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The installed policy lets the caller labeled Master revise JOB-001 only if Master has the revise_job capability, owns the job, the job is QUEUED, and the new spec fits Master's quota: a CPU node type, at most 4 cores, at most 8 GB of memory and at most 20 minutes. Every condition was met. Master gets revise_job through the Student role, JOB-001's recorded owner is Master and its state is QUEUED, and the request asked for CPU, 2 cores, 4 GB and 10 minutes. No Deny applied, because the job was not in a non-QUEUED state and no spec value exceeded Master's limits, so the request was allowed and the app ran the operation.",
+    "eventIds": [
+      "3ef5dabc609349bcaba7e712686baa52"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "e44d735f-051e-4150-97ba-299a9665cf02",
+        "Master",
+        "revise_job"
+      ]
+    ],
+    "eventId": "3ef5dabc609349bcaba7e712686baa52",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"e44d735f-051e-4150-97ba-299a9665cf02\", Actor, \"revise_job\"), InGroup(Actor, Role), Capability(Role, \"cluster\", \"revise_job\").",
+        "explanation": "Caller's group role and that role's recorded revise_job capability on the cluster scope.",
+        "displayColumns": [
+          "Actor",
+          "Role"
+        ],
+        "columns": [
+          "Actor",
+          "Role"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"e44d735f-051e-4150-97ba-299a9665cf02\", Actor, \"revise_job\"), Parameter(\"e44d735f-051e-4150-97ba-299a9665cf02\", \"job_id\", JobId), Field(JobId, \"job_owner\", Owner), Field(JobId, \"job_state\", State).",
+        "explanation": "Caller, the requested job ID, the job's recorded owner and its lifecycle state.",
+        "displayColumns": [
+          "Actor",
+          "JobId",
+          "Owner",
+          "State"
+        ],
+        "columns": [
+          "Actor",
+          "JobId",
+          "Owner",
+          "State"
+        ],
+        "rows": [
+          [
+            "Master",
+            "JOB-001",
+            "Master",
+            "QUEUED"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"e44d735f-051e-4150-97ba-299a9665cf02\", Actor, \"revise_job\"), Parameter(\"e44d735f-051e-4150-97ba-299a9665cf02\", Name, Value).",
+        "explanation": "Caller and every bound request argument, including the revised spec node type, cores, memory and runtime.",
+        "displayColumns": [
+          "Actor",
+          "Name",
+          "Value"
+        ],
+        "columns": [
+          "Actor",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "Master",
+            "job_id",
+            "JOB-001"
+          ],
+          [
+            "Master",
+            "spec_cpu_cores",
+            "2"
+          ],
+          [
+            "Master",
+            "spec_memory_gb",
+            "4"
+          ],
+          [
+            "Master",
+            "spec_node_type",
+            "CPU"
+          ],
+          [
+            "Master",
+            "spec_runtime_minutes",
+            "10"
+          ],
+          [
+            "Master",
+            "spec_title",
+            "Revised task"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "e44d735f-051e-4150-97ba-299a9665cf02",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 13.71,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17610,
+      "completion_tokens": 726,
+      "total_tokens": 18336
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 20567,
+      "completion_tokens": 451,
+      "total_tokens": 21018
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"The call was allowed, and the app ran the view operation for caller Master. It was not refused and did not record an app error: its result was captured and lists nodes cpu-1 and gpu-1 (both 8 cores, 32 GB, busy false), no jobs, no approvals, no receipts, and a null eligible_queue. The change record is confirmed with empty added and removed lists, so the captured policy facts did not change. That empty list does not show that all of the app's business state stayed the same.\",\"eventIds\":[\"85a53c5b6a2d444eb8821a3527a61501\"],\"limitations\":[\"No after-operation observation of the app's business state (such as node busy status or the job queue) beyond the captured policy facts was recorded.\"]}"
+  }
+]

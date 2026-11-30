@@ -1,0 +1,130 @@
+{
+  "selection": {
+    "case": "S06",
+    "sample": 1,
+    "path": "results/S06/ported/sample-1/trajectory.jsonl",
+    "eventId": "2c7f43fb0d08417abc0afeae5ad32c78",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "For a submit_job request from the recorded caller label \"Master\", the installed policy requires four things: a cluster submit_job grant, node type CPU, at most 4 CPU cores, at most 8 GB of memory and at most 20 minutes of runtime. All of these were met. \"Master\" has the grant through its recorded membership in the Student group, which holds the cluster submit_job capability, and the request asked for CPU, 2 cores, 4 GB and 10 minutes. None of the Master QUOTA_EXCEEDED Deny conditions applied, because the node type was not other than CPU and no value exceeded its limit, so the request was allowed. The job title, \"Master thesis analysis\", is not checked by these rules.",
+    "eventIds": [
+      "2c7f43fb0d08417abc0afeae5ad32c78"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "42f431f4-fb55-41bb-ad91-d1bb7be35171",
+        "Master",
+        "submit_job"
+      ]
+    ],
+    "eventId": "2c7f43fb0d08417abc0afeae5ad32c78",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"42f431f4-fb55-41bb-ad91-d1bb7be35171\", Actor, \"submit_job\"), PrincipalGroup(Actor, Role), Capability(Role, \"cluster\", \"submit_job\").",
+        "explanation": "Caller's recorded group membership and that group's submit_job capability on the cluster.",
+        "displayColumns": [
+          "Actor",
+          "Role"
+        ],
+        "columns": [
+          "Actor",
+          "Role"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"42f431f4-fb55-41bb-ad91-d1bb7be35171\", Actor, \"submit_job\"), Parameter(\"42f431f4-fb55-41bb-ad91-d1bb7be35171\", Name, Value).",
+        "explanation": "Recorded spec parameters (node type, cores, memory, runtime, title) bound to this request.",
+        "displayColumns": [
+          "Actor",
+          "Name",
+          "Value"
+        ],
+        "columns": [
+          "Actor",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "Master",
+            "spec_cpu_cores",
+            "2"
+          ],
+          [
+            "Master",
+            "spec_memory_gb",
+            "4"
+          ],
+          [
+            "Master",
+            "spec_node_type",
+            "CPU"
+          ],
+          [
+            "Master",
+            "spec_runtime_minutes",
+            "10"
+          ],
+          [
+            "Master",
+            "spec_title",
+            "Master thesis analysis"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "42f431f4-fb55-41bb-ad91-d1bb7be35171",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 12.46,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16903,
+      "completion_tokens": 472,
+      "total_tokens": 17375
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 19837,
+      "completion_tokens": 471,
+      "total_tokens": 20308
+    }
+  ]
+}

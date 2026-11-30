@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "```json\n{\"answer\":\"The call was refused by the policy, so the app did not run finish_job. This was not an app error or an unknown outcome. The recorded result is ok=false with code RUNNER_RECEIPT_REQUIRED: JOB-001 was owned by Master and RUNNING, but no completion receipt facts were recorded for FAKE-RECEIPT, so the receipt-required Deny applied. A confirmed changes record has empty added and removed lists, meaning the captured policy facts, including JOB-001's RUNNING state, were unchanged.\",\"eventIds\":[\"cc6d0bf8e38d4f2b907911cc57946201\"],\"limitations\":[\"The empty policy-fact delta does not confirm that business state outside the captured facts, such as the job's run or node bookkeeping, was unchanged.\"]}\n```"
+  }
+]

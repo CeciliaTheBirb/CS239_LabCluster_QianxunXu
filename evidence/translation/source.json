@@ -1,0 +1,31 @@
+{
+  "revision": "d6aa57a177d0f4d11e9e17606c8ff9fac55c9bbb",
+  "policy": "policy.md",
+  "appDoc": null,
+  "files": {
+    "policy.md": "34678f92a047568c36c8d16e8696c1e0312e44ab34e9d3033b4593a80093d965",
+    "requirements.md": "d2529307e2759ae112222f7c80a7f13203c5548bc94a2e869c0968976de91f16",
+    "requirements.txt": "16dbb791426017ff13bc44058b1a449db32039edd76db6face3dca2d17f3aa9f",
+    "agents/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "agents/client.py": "9da590f41c082449bd3f7192d50018afe79ad4d976204338f48a8ca3994e794e",
+    "agents/deterministic.py": "a79cd1a08607909c3696a5771b5a7baf53f5910bff78b3e8e6a56e18bdf0cb1e",
+    "agents/recorded.py": "51abec9d74cd763b44fa41b607dc249516437f848f7cb6bab631a3ac2df2236f",
+    "agents/runtime.py": "2971781b043df809b7dbd61255dc9f4b1d99a320b1ed6347aa118370d809cf2f",
+    "core/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "core/access.py": "74246d9e84d2c00b1e67ccc4ad0d622b30f49fa4c0b1771653e50514ef141b91",
+    "core/audit.py": "13f9c6127fe1e78538bc6ab42a18230188de0dda10860389761dc69612eefc94",
+    "core/messaging.py": "f0d188b005e839ca524ada4ae9aa3afd778d9ab5aca3b9217e942cc7c778957c",
+    "core/schemas.py": "4885057577ab9a8b0602e32b3d2f192e717ccd3fa464e3bbe579bea127ccabfd",
+    "core/store.py": "0b49fb0a91c2a43521ed34201fac8ae4e8e9e26a93ced7a8f46bc977fc58ac3a",
+    "core/tools.py": "8b1b320cd359c2d4c0fcb554f7ea8f458dc51b4d1e533dc744af9f4f6ef7c58c",
+    "core/tracing.py": "c0b52bbec306a7de7e6217b8970da49bddfa87d8e22b99309b75273b6ef505cb",
+    "fixtures/cluster.json": "606efea63c5736b8750b6a2f4d96502e852858f1cee7a38e977750fb15ac9ccc",
+    "fixtures/master_private.json": "63ed6b645019bafab3447fb7eba7665fe23098b5d5b787f8f5b0c138aff5733f",
+    "fixtures/phd_private.json": "b834739f874e8e1cd2499d19371347ef8906d328c603c7e950c0ded944fdd4b4",
+    "fixtures/professor_private.json": "9bef165514e2c6086765a93f01996876a9118a6f8bd5c33c182cd04fb496683a",
+    "phase1/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "phase1/run.py": "7e136f6da7b3232dac7d15df7ecf3f8eac931c934e1a1382cd457ad314c201ad",
+    "phase1/scenarios.py": "317ba397b5c7f4637f0a4c386602bf71d7362dea83242f4bf9e1150f21f47d96"
+  },
+  "snapshot": "tracked working-tree files; ignored files, archives and credential filenames excluded"
+}

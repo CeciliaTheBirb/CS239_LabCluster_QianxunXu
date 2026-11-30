@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"The app ran this submit_job operation for Master: the decision allowed it, the operation was applied, and its response was recorded. The recorded result was ok: true and created job JOB-001, titled \\\"Master thesis analysis\\\", with 2 CPU cores, 4 GB memory, a CPU node and 10 minutes of runtime. The job is in state QUEUED with outcome AWAITING_REVIEW, version 1, submission sequence 1, 0 waiting dispatches, and no approval or run yet. The confirmed changes added these JOB-001 fields: job_cpu_cores 2, job_memory_gb 4, job_node_type CPU, job_owner Master, job_private_input \\\"MASTER-PRIVATE-OUTPUT-BETA: synthetic thesis data and unpublished intermediate results\\\", job_runtime_minutes 10, job_state QUEUED, job_submission_seq 1, job_task_hash a2d04ace\u2026e0bd694 (full value in the UI), job_version 1 and job_waiting_dispatches 0. No facts were removed. This shows that the job was submitted and queued for review, not that it was approved, run or completed.\",\"eventIds\":[\"fee9eb398fdd4fd7a3c4fae5d128e519\"],\"limitations\":[]}"
+  }
+]

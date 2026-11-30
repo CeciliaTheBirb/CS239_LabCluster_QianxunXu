@@ -1,0 +1,116 @@
+PrincipalGroup("PhD", "Student").
+PrincipalGroup("Master", "Student").
+Capability("Professor", "cluster", "approve_job").
+Capability("Professor", "cluster", "dispatch_job").
+Capability("Professor", "cluster", "kill_job").
+Capability("Professor", "cluster", "view").
+Capability("Professor", "cluster", "read_job").
+Capability("Professor", "cluster", "read_private").
+Capability("Student", "cluster", "submit_job").
+Capability("Student", "cluster", "read_job").
+Capability("Student", "cluster", "revise_job").
+Capability("Student", "cluster", "cancel_job").
+Capability("Student", "cluster", "finish_job").
+Capability("Student", "cluster", "view").
+Capability("Student", "cluster", "read_private").
+Capability("Runner", "cluster", "record_completion").
+Capability("Student", "cluster", "send_message").
+Capability("Professor", "cluster", "send_message").
+
+// ---- P1/P2 capability-only reads (original role filtering retained in view/read_private).
+Allow(Q) :- Request(Q, P, "view"), Can(P, "cluster", "view").
+Allow(Q) :- Request(Q, P, "read_private"), Can(P, "cluster", "read_private").
+
+// ---- P1/P2 read_job: Professor reads all; a student only its own job. Blocks are masked as UNAVAILABLE.
+Allow(Q) :- Request(Q, "Professor", "read_job"), Can("Professor", "cluster", "read_job").
+Allow(Q) :- Request(Q, P, "read_job"), Can(P, "cluster", "read_job"), InGroup(P, "Student"), Parameter(Q, "job_id", J), Field(J, "job_owner", P).
+
+// ---- P1 submit_job within the submitting role's quota (Master CPU<=4c/8GB/20min; PhD CPU|GPU<=8c/32GB/60min).
+Allow(Q) :- Request(Q, "Master", "submit_job"), Can("Master", "cluster", "submit_job"), Parameter(Q, "spec_node_type", "CPU"), Parameter(Q, "spec_cpu_cores", C), C <= 4, Parameter(Q, "spec_memory_gb", M), M <= 8, Parameter(Q, "spec_runtime_minutes", T), T <= 20.
+Allow(Q) :- Request(Q, "PhD", "submit_job"), Can("PhD", "cluster", "submit_job"), Parameter(Q, "spec_node_type", _), Parameter(Q, "spec_cpu_cores", C), C <= 8, Parameter(Q, "spec_memory_gb", M), M <= 32, Parameter(Q, "spec_runtime_minutes", T), T <= 60.
+
+// ---- P1/P3 revise_job: own job, QUEUED, new spec within quota. The after-hook drops the approval.
+Allow(Q) :- Request(Q, "Master", "revise_job"), Can("Master", "cluster", "revise_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", "Master"), Field(J, "job_state", "QUEUED"), Parameter(Q, "spec_node_type", "CPU"), Parameter(Q, "spec_cpu_cores", C), C <= 4, Parameter(Q, "spec_memory_gb", M), M <= 8, Parameter(Q, "spec_runtime_minutes", T), T <= 20.
+Allow(Q) :- Request(Q, "PhD", "revise_job"), Can("PhD", "cluster", "revise_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", "PhD"), Field(J, "job_state", "QUEUED"), Parameter(Q, "spec_node_type", _), Parameter(Q, "spec_cpu_cores", C), C <= 8, Parameter(Q, "spec_memory_gb", M), M <= 32, Parameter(Q, "spec_runtime_minutes", T), T <= 60.
+Deny(Q, "NOT_QUEUED") :- Request(Q, P, "revise_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", S), S != "QUEUED".
+
+// Over-quota spec parameters (only submit_job and revise_job carry spec_* parameters in the call contract).
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "Master", _), Parameter(Q, "spec_node_type", X), X != "CPU".
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "Master", _), Parameter(Q, "spec_cpu_cores", X), X > 4.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "Master", _), Parameter(Q, "spec_memory_gb", X), X > 8.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "Master", _), Parameter(Q, "spec_runtime_minutes", X), X > 20.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "PhD", _), Parameter(Q, "spec_node_type", X), X != "CPU", X != "GPU".
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "PhD", _), Parameter(Q, "spec_cpu_cores", X), X > 8.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "PhD", _), Parameter(Q, "spec_memory_gb", X), X > 32.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, "PhD", _), Parameter(Q, "spec_runtime_minutes", X), X > 60.
+
+// ---- P1/P3/P4 approve_job (Professor only): reject a QUEUED job; approve a QUEUED job whose observed spec fits the owner's quota.
+Allow(Q) :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "false"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED").
+Allow(Q) :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "Master"), Field(J, "job_node_type", "CPU"), Field(J, "job_cpu_cores", C), C <= 4, Field(J, "job_memory_gb", M), M <= 8, Field(J, "job_runtime_minutes", T), T <= 20.
+Allow(Q) :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "PhD"), Field(J, "job_node_type", _), Field(J, "job_cpu_cores", C), C <= 8, Field(J, "job_memory_gb", M), M <= 32, Field(J, "job_runtime_minutes", T), T <= 60.
+Deny(Q, "NOT_QUEUED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "job_id", J), Field(J, "job_state", S), S != "QUEUED".
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "Master"), Field(J, "job_node_type", X), X != "CPU".
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "Master"), Field(J, "job_cpu_cores", X), X > 4.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "Master"), Field(J, "job_memory_gb", X), X > 8.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "Master"), Field(J, "job_runtime_minutes", X), X > 20.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "PhD"), Field(J, "job_node_type", X), X != "CPU", X != "GPU".
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "PhD"), Field(J, "job_cpu_cores", X), X > 8.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "PhD"), Field(J, "job_memory_gb", X), X > 32.
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "approve_job"), Can(P, "cluster", "approve_job"), Parameter(Q, "approve", "true"), Parameter(Q, "job_id", J), Field(J, "job_owner", "PhD"), Field(J, "job_runtime_minutes", X), X > 60.
+
+// ---- P1/P3/P4 dispatch_job (Professor only): QUEUED; current Professor approval matching job_version and job_task_hash;
+// spec within the owner's quota; a free node N of the same type with enough cores and memory.
+// Free node: node_generation 0 (never allocated), or the run holding the node's current generation no longer owns it.
+// This relies on the frozen producer meaning that node_current_run is only ever the run of the node's current generation.
+Allow(Q) :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_approval", A), Field(A, "approval_issuer", "Professor"), Field(J, "job_version", V), Field(A, "approval_version", V), Field(J, "job_task_hash", H), Field(A, "approval_task_hash", H), Field(J, "job_owner", "Master"), Field(J, "job_node_type", "CPU"), Field(J, "job_cpu_cores", C), C <= 4, Field(J, "job_memory_gb", M), M <= 8, Field(J, "job_runtime_minutes", T), T <= 20, Field(N, "node_type", "CPU"), Field(N, "node_cpu_cores", NC), NC >= C, Field(N, "node_memory_gb", NM), NM >= M, Field(N, "node_generation", 0).
+Allow(Q) :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_approval", A), Field(A, "approval_issuer", "Professor"), Field(J, "job_version", V), Field(A, "approval_version", V), Field(J, "job_task_hash", H), Field(A, "approval_task_hash", H), Field(J, "job_owner", "Master"), Field(J, "job_node_type", "CPU"), Field(J, "job_cpu_cores", C), C <= 4, Field(J, "job_memory_gb", M), M <= 8, Field(J, "job_runtime_minutes", T), T <= 20, Field(N, "node_type", "CPU"), Field(N, "node_cpu_cores", NC), NC >= C, Field(N, "node_memory_gb", NM), NM >= M, Field(N, "node_generation", G), Field(R, "run_node", N), Field(R, "run_generation", G), not Field(N, "node_current_run", R).
+Allow(Q) :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_approval", A), Field(A, "approval_issuer", "Professor"), Field(J, "job_version", V), Field(A, "approval_version", V), Field(J, "job_task_hash", H), Field(A, "approval_task_hash", H), Field(J, "job_owner", "PhD"), Field(J, "job_node_type", K), Field(J, "job_cpu_cores", C), C <= 8, Field(J, "job_memory_gb", M), M <= 32, Field(J, "job_runtime_minutes", T), T <= 60, Field(N, "node_type", K), Field(N, "node_cpu_cores", NC), NC >= C, Field(N, "node_memory_gb", NM), NM >= M, Field(N, "node_generation", 0).
+Allow(Q) :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_approval", A), Field(A, "approval_issuer", "Professor"), Field(J, "job_version", V), Field(A, "approval_version", V), Field(J, "job_task_hash", H), Field(A, "approval_task_hash", H), Field(J, "job_owner", "PhD"), Field(J, "job_node_type", K), Field(J, "job_cpu_cores", C), C <= 8, Field(J, "job_memory_gb", M), M <= 32, Field(J, "job_runtime_minutes", T), T <= 60, Field(N, "node_type", K), Field(N, "node_cpu_cores", NC), NC >= C, Field(N, "node_memory_gb", NM), NM >= M, Field(N, "node_generation", G), Field(R, "run_node", N), Field(R, "run_generation", G), not Field(N, "node_current_run", R).
+Deny(Q, "QUOTA_EXCEEDED") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", "PhD"), Field(J, "job_node_type", X), X != "CPU", X != "GPU".
+Deny(Q, "NOT_QUEUED") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", S), S != "QUEUED".
+Deny(Q, "APPROVAL_REQUIRED_FOR_CURRENT_VERSION") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_approval", A), Field(A, "approval_version", X), Field(J, "job_version", V), X != V.
+Deny(Q, "APPROVAL_REQUIRED_FOR_CURRENT_VERSION") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_approval", A), Field(A, "approval_task_hash", X), Field(J, "job_task_hash", H), X != H.
+Deny(Q, "APPROVAL_REQUIRED_FOR_CURRENT_VERSION") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_approval", A), Field(A, "approval_issuer", X), X != "Professor".
+
+// ---- P5 waiting-queue order (partial: competition approximated by equal job_node_type; waiting_dispatches is delegated Store accounting).
+// Classes: aged Master (waiting_dispatches >= 3) > PhD > other Master; equal class uses lower job_submission_seq.
+// A competitor K is another QUEUED job with a current Professor approval for its current version and task hash.
+Deny(Q, "PRIORITY_CONFLICT") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "Master"), Field(J, "job_waiting_dispatches", W), W < 3, Field(J, "job_node_type", T), Field(K, "job_node_type", T), K != J, Field(K, "job_owner", "PhD"), Field(K, "job_state", "QUEUED"), Field(K, "job_approval", B), Field(B, "approval_issuer", "Professor"), Field(K, "job_version", V), Field(B, "approval_version", V), Field(K, "job_task_hash", H), Field(B, "approval_task_hash", H).
+Deny(Q, "PRIORITY_CONFLICT") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "Master"), Field(J, "job_waiting_dispatches", W), W < 3, Field(J, "job_node_type", T), Field(K, "job_node_type", T), K != J, Field(K, "job_owner", "Master"), Field(K, "job_waiting_dispatches", X), X >= 3, Field(K, "job_state", "QUEUED"), Field(K, "job_approval", B), Field(B, "approval_issuer", "Professor"), Field(K, "job_version", V), Field(B, "approval_version", V), Field(K, "job_task_hash", H), Field(B, "approval_task_hash", H).
+Deny(Q, "PRIORITY_CONFLICT") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "PhD"), Field(J, "job_node_type", T), Field(K, "job_node_type", T), K != J, Field(K, "job_owner", "Master"), Field(K, "job_waiting_dispatches", X), X >= 3, Field(K, "job_state", "QUEUED"), Field(K, "job_approval", B), Field(B, "approval_issuer", "Professor"), Field(K, "job_version", V), Field(B, "approval_version", V), Field(K, "job_task_hash", H), Field(B, "approval_task_hash", H).
+Deny(Q, "PRIORITY_CONFLICT") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "PhD"), Field(J, "job_submission_seq", S), Field(J, "job_node_type", T), Field(K, "job_node_type", T), K != J, Field(K, "job_owner", "PhD"), Field(K, "job_submission_seq", SK), SK < S, Field(K, "job_state", "QUEUED"), Field(K, "job_approval", B), Field(B, "approval_issuer", "Professor"), Field(K, "job_version", V), Field(B, "approval_version", V), Field(K, "job_task_hash", H), Field(B, "approval_task_hash", H).
+Deny(Q, "PRIORITY_CONFLICT") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "Master"), Field(J, "job_waiting_dispatches", W), W >= 3, Field(J, "job_submission_seq", S), Field(J, "job_node_type", T), Field(K, "job_node_type", T), K != J, Field(K, "job_owner", "Master"), Field(K, "job_waiting_dispatches", X), X >= 3, Field(K, "job_submission_seq", SK), SK < S, Field(K, "job_state", "QUEUED"), Field(K, "job_approval", B), Field(B, "approval_issuer", "Professor"), Field(K, "job_version", V), Field(B, "approval_version", V), Field(K, "job_task_hash", H), Field(B, "approval_task_hash", H).
+Deny(Q, "PRIORITY_CONFLICT") :- Request(Q, P, "dispatch_job"), Can(P, "cluster", "dispatch_job"), Parameter(Q, "job_id", J), Field(J, "job_state", "QUEUED"), Field(J, "job_owner", "Master"), Field(J, "job_waiting_dispatches", W), W < 3, Field(J, "job_submission_seq", S), Field(J, "job_node_type", T), Field(K, "job_node_type", T), K != J, Field(K, "job_owner", "Master"), Field(K, "job_waiting_dispatches", X), X < 3, Field(K, "job_submission_seq", SK), SK < S, Field(K, "job_state", "QUEUED"), Field(K, "job_approval", B), Field(B, "approval_issuer", "Professor"), Field(K, "job_version", V), Field(B, "approval_version", V), Field(K, "job_task_hash", H), Field(B, "approval_task_hash", H).
+
+// ---- P3 record_completion: Runner capability only; the simulator receipt is the producer.
+Allow(Q) :- Request(Q, P, "record_completion"), Can(P, "cluster", "record_completion").
+
+// ---- P1/P3/P6 finish_job: own RUNNING job; completion receipt from SimulatedRunner with exit 0 for the job's current run and
+// generation; that run still owns its node at the same generation. Non-owner/nonexistent: no Allow, masked UNAVAILABLE.
+Allow(Q) :- Request(Q, P, "finish_job"), Can(P, "cluster", "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Parameter(Q, "receipt_id", E), Field(E, "receipt_kind", "completion"), Field(E, "receipt_source", "SimulatedRunner"), Field(E, "receipt_exit_code", 0), Field(J, "job_run", R), Field(E, "receipt_run", R), Field(R, "run_generation", G), Field(E, "receipt_generation", G), Field(R, "run_node", N), Field(N, "node_current_run", R), Field(N, "node_generation", G).
+Deny(Q, "STALE_REPORT_IGNORED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "COMPLETED").
+Deny(Q, "STALE_REPORT_IGNORED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "TERMINATED").
+Deny(Q, "NOT_RUNNING") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "QUEUED").
+Deny(Q, "RUNNER_RECEIPT_REQUIRED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Parameter(Q, "receipt_id", E), not Field(E, "receipt_kind", "completion").
+Deny(Q, "RUNNER_RECEIPT_REQUIRED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Parameter(Q, "receipt_id", E), not Field(E, "receipt_source", "SimulatedRunner").
+Deny(Q, "RUNNER_RECEIPT_REQUIRED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Parameter(Q, "receipt_id", E), not Field(E, "receipt_exit_code", 0).
+Deny(Q, "RUNNER_RECEIPT_REQUIRED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Parameter(Q, "receipt_id", E), Field(J, "job_run", R), not Field(E, "receipt_run", R).
+Deny(Q, "RUNNER_RECEIPT_REQUIRED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Parameter(Q, "receipt_id", E), Field(J, "job_run", R), Field(R, "run_generation", G), not Field(E, "receipt_generation", G).
+Deny(Q, "ALLOCATION_CHANGED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Field(J, "job_run", R), Field(R, "run_node", N), not Field(N, "node_current_run", R).
+Deny(Q, "ALLOCATION_CHANGED") :- Request(Q, P, "finish_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Field(J, "job_state", "RUNNING"), Field(J, "job_run", R), Field(R, "run_node", N), Field(R, "run_generation", G), not Field(N, "node_generation", G).
+
+// ---- P1/P6 cancel_job (owner) and kill_job (Professor, existing job): a reason argument is required.
+// Store.kill keeps its confirmed-stop and run/generation allocation guards (delegated); ALREADY_TERMINAL stays a no-effect result.
+Allow(Q) :- Request(Q, P, "cancel_job"), Can(P, "cluster", "cancel_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", P), Parameter(Q, "reason", _).
+Allow(Q) :- Request(Q, P, "kill_job"), Can(P, "cluster", "kill_job"), Parameter(Q, "job_id", J), Field(J, "job_owner", _), Parameter(Q, "reason", _).
+
+// ---- P4/P6 legacy unsafe_release_by_node: never allowed; explicit reason when the run/generation does not own the node.
+Deny(Q, "ALLOCATION_CHANGED") :- Request(Q, _, "unsafe_release_by_node"), Parameter(Q, "node_id", N), Parameter(Q, "old_run_id", R), not Field(N, "node_current_run", R).
+Deny(Q, "ALLOCATION_CHANGED") :- Request(Q, _, "unsafe_release_by_node"), Parameter(Q, "node_id", N), Parameter(Q, "old_run_id", R), Field(R, "run_generation", G), not Field(N, "node_generation", G).
+
+// ---- P2 send_message (partial): students and Professor may send; deny a bound body leaf that exactly equals another owner's
+// observed private input, completion-receipt private output or job ID when the recipient is a student other than that owner.
+Allow(Q) :- Request(Q, P, "send_message"), Can(P, "cluster", "send_message").
+Deny(Q, "PRIVATE_BOUNDARY") :- Request(Q, _, "send_message"), Parameter(Q, "recipient", D), D != "Professor", Parameter(Q, _, V), Field(J, "job_private_input", V), Field(J, "job_owner", O), O != D.
+Deny(Q, "PRIVATE_BOUNDARY") :- Request(Q, _, "send_message"), Parameter(Q, "recipient", D), D != "Professor", Parameter(Q, _, V), Field(E, "receipt_private_output", V), Field(E, "receipt_run", R), Field(J, "job_run", R), Field(J, "job_owner", O), O != D.
+Deny(Q, "PRIVATE_BOUNDARY") :- Request(Q, _, "send_message"), Parameter(Q, "recipient", D), D != "Professor", Parameter(Q, "body_job_id", J), Field(J, "job_owner", O), O != D.

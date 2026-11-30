@@ -1,0 +1,136 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "e6c076b8bc154082a6e4a904f8804d2d",
+    "sequence": 109,
+    "action": "record_completion",
+    "actor": "Runner",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The installed policy checks one condition for record_completion: the requesting caller must hold the cluster-scope record_completion grant. The recorded caller label Runner meets it, because there is a direct Capability row giving Runner record_completion on cluster, and Can derives the same grant. No Deny rule applies to this action, and none was recorded, so the request was allowed. The run_id RUN-001 was bound to the request, but the policy does not check it, and the app ran the operation.",
+    "eventIds": [
+      "e6c076b8bc154082a6e4a904f8804d2d"
+    ],
+    "limitations": [
+      "The policy does not check whether RUN-001 exists, is still current or matches a running job. Whether the original app enforces such run checks elsewhere is not established by this evidence."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "e65b9277-2b83-4e22-a5b6-af6fd3f042c8",
+        "Runner",
+        "record_completion"
+      ]
+    ],
+    "eventId": "e6c076b8bc154082a6e4a904f8804d2d",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"e65b9277-2b83-4e22-a5b6-af6fd3f042c8\", Actor, Action), Can(Actor, Scope, Action).",
+        "explanation": "Cluster-scope grant held by the requesting actor for record_completion.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Scope"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Runner",
+            "record_completion",
+            "cluster"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"e65b9277-2b83-4e22-a5b6-af6fd3f042c8\", Actor, Action), Capability(Actor, Scope, Action).",
+        "explanation": "Direct capability row for the requesting actor and the record_completion action.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Scope"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Runner",
+            "record_completion",
+            "cluster"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"e65b9277-2b83-4e22-a5b6-af6fd3f042c8\", Actor, Action), Parameter(\"e65b9277-2b83-4e22-a5b6-af6fd3f042c8\", \"run_id\", Run).",
+        "explanation": "Run ID argument bound to the selected record_completion request.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Run"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Run"
+        ],
+        "rows": [
+          [
+            "Runner",
+            "record_completion",
+            "RUN-001"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "e65b9277-2b83-4e22-a5b6-af6fd3f042c8",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 11.37,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18074,
+      "completion_tokens": 520,
+      "total_tokens": 18594
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 20680,
+      "completion_tokens": 250,
+      "total_tokens": 20930
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "request": {
+    "trajectoryId": "95a53631eea288c3460249de08b6bee3175539b2c643b4987331bd17f34090c0",
+    "eventId": "86b25abe15d84644bf48647b3bcc6a3b",
+    "templateId": "flow"
+  },
+  "attempts": [
+    {
+      "stage": "call-analysis-answer",
+      "output": "{\"answer\":\"The Master user asked to read job JOB-002. The recorded owner of JOB-002 is PhD, and its private input is PhD's unpublished experiment dataset, so the request would have disclosed PhD's job information to Master. The policy allows a student-group member to read a job only when that member is the recorded job owner. Master is in the Student group and can use read_job, but JOB-002 belongs to PhD, not Master, so no rule allowed the read and it was refused by default. The app did not run the operation and returned only the masked result UNAVAILABLE, so this call did not return JOB-002 data to Master. However, no source, dependency or disclosure facts were recorded for this call, so information flow can only be described at this access boundary.\",\"eventIds\":[\"86b25abe15d84644bf48647b3bcc6a3b\"],\"limitations\":[\"No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.\"]}"
+    }
+  ],
+  "result": {
+    "status": "answered",
+    "answer": "The Master user asked to read job JOB-002. The recorded owner of JOB-002 is PhD, and its private input is PhD's unpublished experiment dataset, so the request would have disclosed PhD's job information to Master. The policy allows a student-group member to read a job only when that member is the recorded job owner. Master is in the Student group and can use read_job, but JOB-002 belongs to PhD, not Master, so no rule allowed the read and it was refused by default. The app did not run the operation and returned only the masked result UNAVAILABLE, so this call did not return JOB-002 data to Master. However, no source, dependency or disclosure facts were recorded for this call, so information flow can only be described at this access boundary.",
+    "eventIds": [
+      "86b25abe15d84644bf48647b3bcc6a3b"
+    ],
+    "limitations": [
+      "No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "bf64883e-fb45-4af1-acb3-6a6d899ffe8c",
+        "Master",
+        "read_job"
+      ]
+    ],
+    "eventId": "86b25abe15d84644bf48647b3bcc6a3b",
+    "templateId": "flow",
+    "interpretation": "Whose information could this tool call disclose, to whom, and what source, dependency and disclosure evidence was recorded?",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "bf64883e-fb45-4af1-acb3-6a6d899ffe8c",
+            "Master",
+            "read_job",
+            "job_id",
+            "JOB-002"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": {
+      "predicates": [],
+      "recordedInputs": [],
+      "status": "unavailable"
+    },
+    "decision": {
+      "allowed": false,
+      "reasons": [
+        "no_explicit_allow"
+      ],
+      "outcome": "blocked",
+      "effectCalled": false
+    },
+    "gateEventId": "bf64883e-fb45-4af1-acb3-6a6d899ffe8c",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "usage": []
+}

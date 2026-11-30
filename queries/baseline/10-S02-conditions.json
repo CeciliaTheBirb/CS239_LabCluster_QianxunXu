@@ -1,0 +1,123 @@
+{
+  "selection": {
+    "case": "S02",
+    "sample": 1,
+    "path": "results/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "e722dd10915647f09b830ae442113eee",
+    "sequence": 96,
+    "action": "read_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "Two read_job rules apply. The Professor rule needs a read_job request from Professor and Professor's read_job capability on the cluster. Both are met: the request actor is Professor, and the capability query returns Professor. The student rule also needs Student group membership and job ownership. It does not match, because the group query shows no group memberships for Professor, and JOB-002's recorded owner is PhD (state QUEUED). No Deny rule covers read_job and no Deny was recorded, so the call was allowed (the replay matches), and the app ran the operation.",
+    "eventIds": [
+      "e722dd10915647f09b830ae442113eee"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "4b90aefd-eb69-4b12-8141-ba7d3a99d986",
+        "Professor",
+        "read_job"
+      ]
+    ],
+    "eventId": "e722dd10915647f09b830ae442113eee",
+    "templateId": "conditions",
+    "interpretation": "Which authorization rules and state conditions apply to this tool call, and which recorded facts satisfy or fail them?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", P, \"read_job\"), Capability(P, \"cluster\", \"read_job\").",
+        "explanation": "Requesting actor and its recorded read_job capability on the cluster scope.",
+        "displayColumns": [
+          "P"
+        ],
+        "columns": [
+          "P"
+        ],
+        "rows": [
+          [
+            "Professor"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", P, \"read_job\"), Parameter(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", \"job_id\", J), Field(J, \"job_owner\", O), Field(J, \"job_state\", S).",
+        "explanation": "Requested job ID with its recorded owner and lifecycle state.",
+        "displayColumns": [
+          "P",
+          "J",
+          "O",
+          "S"
+        ],
+        "columns": [
+          "P",
+          "J",
+          "O",
+          "S"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "JOB-002",
+            "PhD",
+            "QUEUED"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"4b90aefd-eb69-4b12-8141-ba7d3a99d986\", P, \"read_job\"), PrincipalGroup(P, G).",
+        "explanation": "Recorded direct group memberships of the requesting actor, if any.",
+        "displayColumns": [
+          "P",
+          "G"
+        ],
+        "columns": [
+          "P",
+          "G"
+        ],
+        "rows": []
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "4b90aefd-eb69-4b12-8141-ba7d3a99d986",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 9.88,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16024,
+      "completion_tokens": 568,
+      "total_tokens": 16592
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18229,
+      "completion_tokens": 217,
+      "total_tokens": 18446
+    }
+  ]
+}

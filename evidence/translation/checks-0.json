@@ -1,0 +1,8 @@
+{
+  "passed": false,
+  "tests": 0,
+  "codexExitCode": 124,
+  "boundaryErrors": [
+    "Missing required port artifact: policy_port/port.json"
+  ]
+}

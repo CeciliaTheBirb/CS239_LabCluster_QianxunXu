@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"This call involved the caller labeled Master's own job, JOB-001, which is recorded as owned by Master and in the RUNNING state. The only possible recipient was the caller, Master. It was blocked with RUNNER_RECEIPT_REQUIRED because the snapshot contains no completion-receipt facts for FAKE-RECEIPT, such as a receipt kind of completion or a SimulatedRunner source. The app did not run the operation, and the recorded response contained only the error code and policy decision, with no job data such as JOB-001's private input; however, information-flow status is unavailable, so no source or dependency evidence was recorded.\",\"eventIds\":[\"cc6d0bf8e38d4f2b907911cc57946201\"],\"limitations\":[\"No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.\"]}"
+  }
+]

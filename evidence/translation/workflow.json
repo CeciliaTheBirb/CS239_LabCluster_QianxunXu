@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "mode": "fixed-edb",
+  "status": "verified",
+  "stages": {
+    "inventory": {
+      "passed": true,
+      "attempt": 0,
+      "hash": "ba53759831fcea501dc728ca74ce1086dc240b698dba9cd217f8f08991ce96d1"
+    },
+    "binding-plan": {
+      "passed": true,
+      "attempt": 1,
+      "hash": "37f8978e8f0c1a02d24550abc9773581c4da8294e5340c8003fc108d6261412a"
+    },
+    "rules": {
+      "passed": true,
+      "attempt": 1,
+      "hash": "e0f5942d1123d9fcc165e4df31dc9627ef911c7634d7ff7cb57e79d547269ef4"
+    },
+    "instrumentation": {
+      "passed": true,
+      "check": "checks-2.json"
+    }
+  }
+}

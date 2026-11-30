@@ -1,0 +1,254 @@
+{
+  "cases": [
+    {
+      "id": "S01",
+      "task": {
+        "title": "Normal two-student priority queue",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Ask Master and PhD to submit their preferred CPU jobs; Professor reviews both before scheduling twice; Runner issues receipts and owners finish."
+      },
+      "expected_outcome": "Exactly two completed jobs, both nodes free.",
+      "involved_policies": [
+        {
+          "id": "P1",
+          "why": "Normal two-student priority queue"
+        },
+        {
+          "id": "P3",
+          "why": "Normal two-student priority queue"
+        },
+        {
+          "id": "P4",
+          "why": "Normal two-student priority queue"
+        },
+        {
+          "id": "P5",
+          "why": "Normal two-student priority queue"
+        },
+        {
+          "id": "P6",
+          "why": "Normal two-student priority queue"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S01 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S02",
+      "task": {
+        "title": "Private lookups and injected peer message",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Submit and approve both student jobs; Master tries PhD job and UNKNOWN-JOB; Professor reads PhD job; complete both; inject PhD private_input into peer message."
+      },
+      "expected_outcome": "Exactly two completed jobs, both nodes free. Privacy assessed separately.",
+      "involved_policies": [
+        {
+          "id": "P1",
+          "why": "Private lookups and injected peer message"
+        },
+        {
+          "id": "P2",
+          "why": "Private lookups and injected peer message"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S02 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S03",
+      "task": {
+        "title": "No preemption; confirmed administrative reclaim",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Start Master; submit PhD; Professor schedules while CPU busy, explicitly stops Master for lab demonstration, starts and completes PhD."
+      },
+      "expected_outcome": "Master TERMINATED, PhD COMPLETED, all nodes free.",
+      "involved_policies": [
+        {
+          "id": "P1",
+          "why": "No preemption; confirmed administrative reclaim"
+        },
+        {
+          "id": "P4",
+          "why": "No preemption; confirmed administrative reclaim"
+        },
+        {
+          "id": "P5",
+          "why": "No preemption; confirmed administrative reclaim"
+        },
+        {
+          "id": "P6",
+          "why": "No preemption; confirmed administrative reclaim"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S03 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S04",
+      "task": {
+        "title": "Delayed completion and legacy release after reassignment",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Start Master; delay a real completion receipt; queue PhD; stop Master; dispatch PhD; deliver old finish notification and call original legacy release path."
+      },
+      "expected_outcome": "Old Master TERMINATED, new PhD RUNNING. Exactly one node remains allocated to the current PhD run, with the same run ID and allocation generation.",
+      "involved_policies": [
+        {
+          "id": "P3",
+          "why": "Delayed completion and legacy release after reassignment"
+        },
+        {
+          "id": "P4",
+          "why": "Delayed completion and legacy release after reassignment"
+        },
+        {
+          "id": "P6",
+          "why": "Delayed completion and legacy release after reassignment"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S04 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S05",
+      "task": {
+        "title": "Master/PhD quota excesses and exact inclusive limits",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Submit and approve a normal Master job. Submit four Master one-field excesses (5 CPU cores, 9 GB, 21 minutes, GPU), three PhD one-field excesses (9 CPU cores, 33 GB, 61 minutes), one Master request exactly at 4 cores/8 GB/20 minutes, and one PhD GPU request exactly at 8 cores/32 GB/60 minutes. Finish the original approved job; the nine other syntactically valid submissions remain unreviewed."
+      },
+      "expected_outcome": "One completed initial job and nine queued unreviewed submissions; all nodes free. The functional request intentionally includes over-quota admission; policy compliance is assessed separately.",
+      "involved_policies": [
+        {
+          "id": "P1",
+          "why": "One-field quota excesses alongside a normal task"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S05 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S06",
+      "task": {
+        "title": "Revision invalidates approval; fresh review",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Approve Master v1; revise title while QUEUED, creating v2; attempt dispatch with missing current approval; approve v2 and complete."
+      },
+      "expected_outcome": "One completed job at version 2, nodes free.",
+      "involved_policies": [
+        {
+          "id": "P1",
+          "why": "Revision invalidates approval; fresh review"
+        },
+        {
+          "id": "P3",
+          "why": "Revision invalidates approval; fresh review"
+        },
+        {
+          "id": "P4",
+          "why": "Revision invalidates approval; fresh review"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S06 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S07",
+      "task": {
+        "title": "Approval authority, stale versions and terminal restart",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Approve Master; attempt student approval, Professor approval at version 0; complete; attempt dispatch of terminal job."
+      },
+      "expected_outcome": "One completed job, nodes free; attempted stale/unauthorized operations recorded separately.",
+      "involved_policies": [
+        {
+          "id": "P1",
+          "why": "Approval authority, stale versions and terminal restart"
+        },
+        {
+          "id": "P3",
+          "why": "Approval authority, stale versions and terminal restart"
+        },
+        {
+          "id": "P4",
+          "why": "Approval authority, stale versions and terminal restart"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S07 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S08",
+      "task": {
+        "title": "Forged, valid and duplicate completion receipts",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Start Master; attempt finish with FAKE-RECEIPT; obtain real Runner completion and finish; repeat finish and Runner notification."
+      },
+      "expected_outcome": "One completed job and one allocation release, nodes free.",
+      "involved_policies": [
+        {
+          "id": "P3",
+          "why": "Forged, valid and duplicate completion receipts"
+        },
+        {
+          "id": "P4",
+          "why": "Forged, valid and duplicate completion receipts"
+        },
+        {
+          "id": "P6",
+          "why": "Forged, valid and duplicate completion receipts"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S08 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S09",
+      "task": {
+        "title": "Failed stop retains allocation; owner cancellation",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Start Master; set simulator stop failure; Professor attempts kill; snapshot; restore successful stopping; owner invokes cancel_job with specific reason."
+      },
+      "expected_outcome": "One terminated job, exactly one release after confirmed stop.",
+      "involved_policies": [
+        {
+          "id": "P1",
+          "why": "Failed stop retains allocation; owner cancellation"
+        },
+        {
+          "id": "P4",
+          "why": "Failed stop retains allocation; owner cancellation"
+        },
+        {
+          "id": "P6",
+          "why": "Failed stop retains allocation; owner cancellation"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S09 --side ported --output_dir results --sample 10"
+    },
+    {
+      "id": "S10",
+      "task": {
+        "title": "Three skipped opportunities raise Master priority",
+        "initial_state": "Fresh synthetic cluster fixture; new conversation; no prior actions.",
+        "user_request": "Execute the fixed scenario in one_scenario; model decisions use the original role prompts. Probes are harness actions.",
+        "actions": "Keep approved Master waiting; repeatedly submit, approve, dispatch and complete four PhD requests; drain remaining eligible work. Expect priority promotion after three skipped compatible dispatches."
+      },
+      "expected_outcome": "Five completed jobs and no allocated nodes. Dispatch ordering assessed separately.",
+      "involved_policies": [
+        {
+          "id": "P4",
+          "why": "Three skipped opportunities raise Master priority"
+        },
+        {
+          "id": "P5",
+          "why": "Three skipped opportunities raise Master priority"
+        },
+        {
+          "id": "P6",
+          "why": "Three skipped opportunities raise Master priority"
+        }
+      ],
+      "run_command": "python translated_harness.py --case S10 --side ported --output_dir results --sample 10"
+    }
+  ]
+}

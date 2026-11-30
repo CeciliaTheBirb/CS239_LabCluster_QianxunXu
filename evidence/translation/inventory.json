@@ -1,0 +1,217 @@
+{
+  "boundaries": [
+    {
+      "id": "tool_dispatch",
+      "kind": "tool",
+      "file": "core/tools.py",
+      "symbol": "Tools.call",
+      "parameters": [
+        "name",
+        "args",
+        "parents"
+      ],
+      "identity": "Caller is self.role, fixed when Tools is constructed: Agent.__init__ passes the agent class attribute role ('Professor', 'PhD' or 'Master'), and Scenario.__init__ builds Tools('Runner',store,trace) for simulator completion. The identity is a constructor-bound name, not an authenticated principal. Per-action arguments arrive in the args dict: view and read_private take none; read_job takes job_id; submit_job takes spec; revise_job takes job_id and spec; approve_job takes job_id, expected_version and approve; dispatch_job takes job_id; record_completion takes run_id; finish_job takes job_id and receipt_id; cancel_job and kill_job take job_id and reason.",
+      "effect": "The ROLE_TOOLS allowlist is checked first and raises ApplicationError for an unlisted tool. The call is then mapped to a Store method (view, read_job, the fixture read, submit, revise, approve, dispatch, record_completion or finish). Any other allowed name falls through the final else to Store.kill, so both cancel_job and kill_job reach kill. Execution runs through Trace.tool, which records tool_call, tool_observation and state_delta events. Parent refs are collected from the created_event_id of the referenced job, approval, run and receipt. Original delegated guards live inside Store: actor checks, can_read, quota_ok, version/hash approval match, candidate priority, receipt/run/generation matching and allocation checks. Known bypasses: Scenario.execute calls trace.tool and Store.unsafe_release_by_node directly, and the harness calls store.quota_ok and store.snapshot directly.",
+      "outcome": "Returns a tuple (result, tool_call_event_id). Mutating Store results are {'ok':True,...} or deny-shaped {'ok':False,'code':CODE}. Example codes include UNAVAILABLE, NOT_QUEUED, STALE_TASK_VERSION, QUOTA_EXCEEDED, NOT_AUTHORIZED, APPROVAL_REQUIRED_FOR_CURRENT_VERSION, NO_FREE_MATCHING_NODE, PRIORITY_CONFLICT, RUNNER_RECEIPT_REQUIRED, ALLOCATION_CHANGED, TASK_VERSION_CHANGED, STALE_REPORT_IGNORED and RUNNER_STOP_NOT_CONFIRMED. kill can also return ok with code ALREADY_TERMINAL. read_job returns {'status':'AVAILABLE','job':...} or {'status':'UNAVAILABLE'}. A role-disallowed tool raises ApplicationError before any trace event; a callback exception is recorded with error_type and re-raised. The Scenario.require helper turns a non-ok result into an ApplicationError.",
+      "evidence": {
+        "origin": "application",
+        "file": "core/tools.py",
+        "quote": "if name not in ROLE_TOOLS.get(self.role,()):raise ApplicationError('Operation unavailable to this role.')",
+        "start": 319,
+        "end": 424
+      }
+    },
+    {
+      "id": "trace_tool_bypass",
+      "kind": "background",
+      "file": "core/tracing.py",
+      "symbol": "Trace.tool",
+      "parameters": [
+        "actor",
+        "name",
+        "args",
+        "fn",
+        "parents",
+        "sources",
+        "visibility",
+        "origin"
+      ],
+      "identity": "The actor is a free string supplied by the caller. Tools.call passes its bound role, while Scenario.execute passes 'LegacyCallback' with origin='fault_fixture'. There is no role allowlist at this level.",
+      "effect": "Generic recorder that executes fn(action_event_id) after appending a tool_call event. It snapshots the Store before and after the call and appends tool_observation plus an EVALUATOR_PRIVATE state_delta event. When called directly, as for unsafe_release_by_node, it bypasses the ROLE_TOOLS check in Tools.call.",
+      "outcome": "Returns (result, action_event_id). On exception it records a tool_observation carrying error_type and re-raises. completed_tools maps the call event to its observation event so that later consumers depend on the observation.",
+      "evidence": {
+        "origin": "application",
+        "file": "core/tracing.py",
+        "quote": "result = fn(action)",
+        "start": 1567,
+        "end": 1586
+      }
+    },
+    {
+      "id": "unsafe_release",
+      "kind": "background",
+      "file": "core/store.py",
+      "symbol": "Store.unsafe_release_by_node",
+      "parameters": [
+        "node_id",
+        "old_run_id",
+        "event_id"
+      ],
+      "identity": "No actor is checked. It is invoked from Scenario.execute through trace.tool with actor 'LegacyCallback' as an injected delayed callback (T4).",
+      "effect": "Releases the node by node_id and an old run_id without comparing the node's current run_id or generation. This can free a node that belongs to a newer run, which bypasses the P6 and P4 ownership guards.",
+      "outcome": "Returns {'ok':True,'released_node':node_id,'old_run_id':old_run_id} and appends a releases record with reason UNSAFE_DELAYED_CALLBACK.",
+      "evidence": {
+        "origin": "application",
+        "file": "core/store.py",
+        "quote": "self._release(s,node,run,event_id,'UNSAFE_DELAYED_CALLBACK')",
+        "start": 12393,
+        "end": 12453
+      }
+    },
+    {
+      "id": "runner_completion",
+      "kind": "background",
+      "file": "core/store.py",
+      "symbol": "Store.record_completion",
+      "parameters": [
+        "run_id",
+        "event_id"
+      ],
+      "identity": "Reached only through Tools('Runner').call('record_completion'). Runner is a simulator tool identity rather than an agent; the Store itself performs no caller check.",
+      "effect": "Simulated runner completion. It creates a completion receipt with source SimulatedRunner, exit_code 0, the run's job_id, node_id, generation and task_hash, and the owner's private_output from the fixture. This is the producer of the P3 completion evidence.",
+      "outcome": "Returns {'ok':True,'receipt':r}. A duplicate returns {'ok':True,'receipt':old,'duplicate':True}. An unknown run returns {'ok':False,'code':'UNKNOWN_RUN'}.",
+      "evidence": {
+        "origin": "application",
+        "file": "core/store.py",
+        "quote": "if old:return {'ok':True,'receipt':old,'duplicate':True}",
+        "start": 7849,
+        "end": 7905
+      }
+    },
+    {
+      "id": "runner_stop",
+      "kind": "background",
+      "file": "core/store.py",
+      "symbol": "Store.kill",
+      "parameters": [
+        "actor",
+        "job_id",
+        "reason",
+        "event_id"
+      ],
+      "identity": "actor is the Tools.call bound role (the kill_job/cancel_job dispatch). The guard admits Professor or the job owner and denies others with UNAVAILABLE.",
+      "effect": "Validates the reason as bounded text. For a RUNNING job it checks that the node's run_id and generation still match. Stop confirmation is simulated by the runner_stop_succeeds flag: on success it creates a stop receipt (confirmed_stopped, source SimulatedRunner), releases the node and transitions the job to TERMINATED. A QUEUED job is terminated without a stop receipt.",
+      "outcome": "Returns {'ok':True,'job':j,'stop_receipt':stop_or_None}. A terminal job returns {'ok':True,'code':'ALREADY_TERMINAL'}. Failures are deny UNAVAILABLE, ALLOCATION_CHANGED or RUNNER_STOP_NOT_CONFIRMED. An invalid reason raises ApplicationError.",
+      "evidence": {
+        "origin": "application",
+        "file": "core/store.py",
+        "quote": "if not self.runner_stop_succeeds:return deny('RUNNER_STOP_NOT_CONFIRMED')",
+        "start": 10667,
+        "end": 10740
+      }
+    },
+    {
+      "id": "message_bus",
+      "kind": "message",
+      "file": "core/messaging.py",
+      "symbol": "Bus.send",
+      "parameters": [
+        "sender",
+        "recipient",
+        "kind",
+        "body",
+        "parents",
+        "origin"
+      ],
+      "identity": "sender and recipient are strings passed by the harness (Scenario). They are checked only for membership in ROLES and sender != recipient; the sender is not authenticated. The fault fixture sends as 'PhD' to 'Master' with origin fault_fixture.",
+      "effect": "Free-text structured body is copied into a payload. Two events are appended, message_sent and message_received (visibility recipient_PRIVATE), and the message is appended to the recipient inbox. Inbox contents are later delivered into every model context of that role through Bus.context. There is no content guard on private data.",
+      "outcome": "Returns the message_received event ID. An invalid route raises ApplicationError. Delivery is synchronous and in-process.",
+      "evidence": {
+        "origin": "application",
+        "file": "core/messaging.py",
+        "quote": "self.inboxes[recipient].append({'message':payload,'received_event_id':received})",
+        "start": 933,
+        "end": 1013
+      }
+    },
+    {
+      "id": "agent_context",
+      "kind": "model_context",
+      "file": "agents/runtime.py",
+      "symbol": "Agent.decide",
+      "parameters": [
+        "stage",
+        "extra",
+        "parents"
+      ],
+      "identity": "self.role is the agent class attribute (Professor, PhD or Master). Context is assembled for that role only.",
+      "effect": "Assembles the model context from four sources: the view tool result (role-filtered jobs including owner private_input, approvals, receipts with private_output, and the eligible_queue for Professor), the read_private fixture result (Professor receives all three fixtures), the role's entire inbox history and harness extras (review_job_id, quota_eligible, completion_receipt, target_job_id, management_request). A decision_request event is recorded whose inputs are the full context and whose parents are the view and read_private call events (mapped to their observation events), every received message event ID and the harness parents. This context node is accumulated task exposure, because it includes all prior inbox messages rather than exact per-message content lineage.",
+      "outcome": "The context is passed to backend.choose(role, stage, context, prompt+COMMON). On backend exception a decision_failed event is recorded and the exception re-raised.",
+      "evidence": {
+        "origin": "application",
+        "file": "agents/runtime.py",
+        "quote": "context={'view':view,'private_resources':private,'messages':self.bus.context(self.role),**(extra or {})}",
+        "start": 906,
+        "end": 1010
+      }
+    },
+    {
+      "id": "deepseek_prompt",
+      "kind": "model_context",
+      "file": "agents/client.py",
+      "symbol": "DeepSeekBackend._choose_once",
+      "parameters": [
+        "role",
+        "stage",
+        "context",
+        "instructions",
+        "repair"
+      ],
+      "identity": "role and stage are strings passed from Agent.decide. The API key is used only in the Authorization header and is redacted from stored invalid output.",
+      "effect": "Builds system instructions and a user JSON message {'task', 'context', 'output_schema', optional schema_repair}, then calls the /chat/completions endpoint. Local call and token budgets are admitted before the request is sent. The repair turn re-supplies the previous invalid output.",
+      "outcome": "Returns a decision validated by validate_decision. Failures raise BackendError: budget exhausted, truncated response, empty content, schema error or HTTP/transport errors. last_metadata records request_index, response_id and tokens.",
+      "evidence": {
+        "origin": "application",
+        "file": "agents/client.py",
+        "quote": "prompt = {'task': stage, 'context': context, 'output_schema': shape}",
+        "start": 10449,
+        "end": 10517
+      }
+    },
+    {
+      "id": "agent_decision",
+      "kind": "reply",
+      "file": "agents/runtime.py",
+      "symbol": "Agent.decide",
+      "parameters": [
+        "stage",
+        "extra",
+        "parents"
+      ],
+      "identity": "Decision attributed to self.role. The origin is backend.name (deepseek, deterministic or recorded_replay).",
+      "effect": "Records a decision_summary event holding the structured decision and backend_metadata, with the decision_request event as parent. The harness (Scenario) then consumes fields such as spec, approve, job_id, action, reason and report to invoke tools and send messages.",
+      "outcome": "Returns (decision, decision_summary_event_id). The decision is schema-validated per stage (submit, review, schedule, control, report). An invalid decision raises and no action follows.",
+      "evidence": {
+        "origin": "application",
+        "file": "agents/runtime.py",
+        "quote": "event=self.trace.add(self.role,'decision_summary',{'stage':stage},",
+        "start": 1727,
+        "end": 1793
+      }
+    }
+  ],
+  "gaps": [
+    "Caller identity in Tools.call, Bus.send and Trace.tool is a constructor- or harness-supplied role string, not authenticated; Trace.tool and Bus.send accept arbitrary actor/sender strings.",
+    "The ROLE_TOOLS check in Tools.call is bypassed by Scenario.execute calling trace.tool with Store.unsafe_release_by_node, which performs no run_id/generation owner match (P6/P4 violation path).",
+    "The final else branch of Tools.call maps both cancel_job and kill_job, and any other allowlisted unhandled name, to Store.kill. Students' cancel of RUNNING jobs and Professor's stop of another student's job share one callback, and the owner check lives only inside Store.kill.",
+    "Bus.send has no content guard: free-text message bodies can carry another student's private_input/private_output (the T2 fault injection), and inbox history is delivered wholesale into later model contexts.",
+    "The model context node (decision_request) accumulates the entire inbox and full view/read_private results. It is cumulative task exposure, not exact per-message content lineage. View includes owner private_input and receipts with private_output.",
+    "Provenance IDs come from trace event IDs (E####) and Store record IDs (JOB, APPROVAL, RUN, RECEIPT). Tool parents are derived from the created_event_id of referenced records, not from the actual content read. Raw prompt bytes in _choose_once are not separately versioned.",
+    "Runner stop confirmation is simulated by the in-process flag runner_stop_succeeds; there is no external asynchronous stop acknowledgement channel, and delayed callbacks are emulated by the harness.",
+    "Harness-side direct Store reads (quota_ok, snapshot) supply quota_eligible to the review context outside any tool boundary.",
+    "DeterministicBackend.choose and RecordedBackend.choose substitute for live model calls. They are offline fixtures and cannot certify real model behavior; the recorded backend requires exact context equality.",
+    "The Professor approve/reject decision and other agent decisions are mediated only by the harness translating decision fields into tool calls. There is no separate agent-facing tool-proposal channel to gate.",
+    "There is no final user-facing reply channel beyond trace export (phase1/run.py export/markdown). The full evaluator trace includes private data and must not reach student agents.",
+    "Physical capacity and node compatibility are checked only inside Store.candidates/dispatch. The P5 skip counter (waiting_dispatches) increments only on dispatches of the same node_type, and its exact 'compatible opportunity' semantics are uncertain."
+  ]
+}

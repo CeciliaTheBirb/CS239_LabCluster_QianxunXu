@@ -1,0 +1,189 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "765a0802f720457c8df2c6c89fe475cb",
+    "sequence": 99,
+    "action": "dispatch_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The dispatch was allowed because every condition of the policy's PhD-owned-job dispatch rule was met, and the app ran the operation. The caller, recorded as Professor, has the dispatch_job capability. JOB-002 is QUEUED and owned by PhD, with approval APPROVAL-002 issued by Professor whose version (1) and task hash match the job's own. The job's spec (CPU, 4 cores, 8 GB, 15 minutes) is within the PhD limits of 8 cores, 32 GB and 60 minutes, and node cpu-1 is a free CPU node (generation 0) with enough capacity (8 cores, 32 GB); no priority-conflict denial applied, because the only competing CPU job, JOB-001, is owned by Master and has 0 waiting dispatches, below the threshold of 3.",
+    "eventIds": [
+      "765a0802f720457c8df2c6c89fe475cb"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "b5147c50-503a-4423-9c34-22326e81e2a3",
+        "Professor",
+        "dispatch_job"
+      ]
+    ],
+    "eventId": "765a0802f720457c8df2c6c89fe475cb",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"b5147c50-503a-4423-9c34-22326e81e2a3\", P, \"dispatch_job\"), Capability(P, \"cluster\", \"dispatch_job\"), Parameter(\"b5147c50-503a-4423-9c34-22326e81e2a3\", \"job_id\", J), Field(J, \"job_state\", S), Field(J, \"job_owner\", O), Field(J, \"job_approval\", A), Field(A, \"approval_issuer\", I), Field(J, \"job_version\", V), Field(A, \"approval_version\", AV), Field(J, \"job_task_hash\", H), Field(A, \"approval_task_hash\", AH).",
+        "explanation": "Caller capability, job state, owner, and approval issuer, version and hash against the job's own values.",
+        "displayColumns": [
+          "P",
+          "J",
+          "S",
+          "O",
+          "A",
+          "I",
+          "V",
+          "AV"
+        ],
+        "columns": [
+          "P",
+          "J",
+          "S",
+          "O",
+          "A",
+          "I",
+          "V",
+          "AV",
+          "H",
+          "AH"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "JOB-002",
+            "QUEUED",
+            "PhD",
+            "APPROVAL-002",
+            "Professor",
+            "1",
+            "1",
+            "5ef762b0a410d1cee8434eab926f95ccb16ae899954e930bd164547e8a238079",
+            "5ef762b0a410d1cee8434eab926f95ccb16ae899954e930bd164547e8a238079"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"b5147c50-503a-4423-9c34-22326e81e2a3\", P, \"dispatch_job\"), Parameter(\"b5147c50-503a-4423-9c34-22326e81e2a3\", \"job_id\", J), Field(J, \"job_node_type\", K), Field(J, \"job_cpu_cores\", C), Field(J, \"job_memory_gb\", M), Field(J, \"job_runtime_minutes\", T), Field(N, \"node_type\", K), Field(N, \"node_cpu_cores\", NC), Field(N, \"node_memory_gb\", NM), Field(N, \"node_generation\", G).",
+        "explanation": "Job spec (type, cores, memory, runtime) and same-type nodes with their capacity and generation.",
+        "displayColumns": [
+          "P",
+          "J",
+          "K",
+          "C",
+          "M",
+          "T",
+          "N",
+          "NC"
+        ],
+        "columns": [
+          "P",
+          "J",
+          "K",
+          "C",
+          "M",
+          "T",
+          "N",
+          "NC",
+          "NM",
+          "G"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "JOB-002",
+            "CPU",
+            "4",
+            "8",
+            "15",
+            "cpu-1",
+            "8",
+            "32",
+            "0"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"b5147c50-503a-4423-9c34-22326e81e2a3\", P, \"dispatch_job\"), Parameter(\"b5147c50-503a-4423-9c34-22326e81e2a3\", \"job_id\", J), Field(J, \"job_node_type\", T), Field(J, \"job_submission_seq\", S), Field(K, \"job_node_type\", T), K != J, Field(K, \"job_owner\", KO), Field(K, \"job_state\", KS), Field(K, \"job_submission_seq\", SK), Field(K, \"job_waiting_dispatches\", KW).",
+        "explanation": "Other jobs of the same node type with their owner, state, submission order and waiting count.",
+        "displayColumns": [
+          "P",
+          "J",
+          "T",
+          "S",
+          "K",
+          "KO",
+          "KS",
+          "SK"
+        ],
+        "columns": [
+          "P",
+          "J",
+          "T",
+          "S",
+          "K",
+          "KO",
+          "KS",
+          "SK",
+          "KW"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "JOB-002",
+            "CPU",
+            "2",
+            "JOB-001",
+            "Master",
+            "QUEUED",
+            "1",
+            "0"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "b5147c50-503a-4423-9c34-22326e81e2a3",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 20.2,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17923,
+      "completion_tokens": 1365,
+      "total_tokens": 19288
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 21400,
+      "completion_tokens": 613,
+      "total_tokens": 22013
+    }
+  ]
+}

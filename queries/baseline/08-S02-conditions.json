@@ -1,0 +1,116 @@
+{
+  "selection": {
+    "case": "S02",
+    "sample": 1,
+    "path": "results/S02/ported/sample-1/trajectory.jsonl",
+    "eventId": "85e0f1926d0846b8a4d2c4c02a96420a",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The applicable rule is the Master submit_job Allow rule. It requires the request to come from Master, Master to have the submit_job permission on cluster, a CPU node type, at most 4 CPU cores, at most 8 GB of memory and a runtime of at most 20 minutes. The supporting queries show that Master is in the Student group, which holds the submit_job capability on cluster, so Master has that permission. They also show the requested job spec was CPU, 2 cores, 4 GB and 10 minutes, so every quota condition is met. No Master QUOTA_EXCEEDED Deny condition matched (node type is CPU, and 2, 4 and 10 are within their limits), the Deny set is empty, the call was allowed and the replay matched. The app ran the operation (selected event 85e0f1926d0846b8a4d2c4c02a96420a).",
+    "eventIds": [
+      "85e0f1926d0846b8a4d2c4c02a96420a"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "820f2c5e-1d1c-4505-bd69-0be220023f4b",
+        "Master",
+        "submit_job"
+      ]
+    ],
+    "eventId": "85e0f1926d0846b8a4d2c4c02a96420a",
+    "templateId": "conditions",
+    "interpretation": "Which authorization rules and state conditions apply to this tool call, and which recorded facts satisfy or fail them?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", P, \"submit_job\"), InGroup(P, G), Capability(G, \"cluster\", \"submit_job\"), Can(P, \"cluster\", \"submit_job\").",
+        "explanation": "Caller, the caller's group membership, and the group's submit_job capability on cluster.",
+        "displayColumns": [
+          "P",
+          "G"
+        ],
+        "columns": [
+          "P",
+          "G"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", P, \"submit_job\"), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_node_type\", NT), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_cpu_cores\", C), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_memory_gb\", M), Parameter(\"820f2c5e-1d1c-4505-bd69-0be220023f4b\", \"spec_runtime_minutes\", T).",
+        "explanation": "Requested job spec: node type, CPU cores, memory and runtime, checked against the Master quota.",
+        "displayColumns": [
+          "P",
+          "NT",
+          "C",
+          "M",
+          "T"
+        ],
+        "columns": [
+          "P",
+          "NT",
+          "C",
+          "M",
+          "T"
+        ],
+        "rows": [
+          [
+            "Master",
+            "CPU",
+            "2",
+            "4",
+            "10"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "820f2c5e-1d1c-4505-bd69-0be220023f4b",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 12.66,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 15001,
+      "completion_tokens": 756,
+      "total_tokens": 15757
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17844,
+      "completion_tokens": 326,
+      "total_tokens": 18170
+    }
+  ]
+}

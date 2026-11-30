@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "tests": 263,
+  "command": "python -B -m tests",
+  "nativeEngine": "Souffle 2.5 available on PATH",
+  "initialEnvironmentAttempt": "An earlier attempt without native engine PATH could not run native checks; the configured rerun passed.",
+  "browserScope": "Dedicated headless review and Inspector checks are recorded separately."
+}

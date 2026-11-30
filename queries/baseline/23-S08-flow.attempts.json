@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"This finish_job call was made by Master on JOB-001, a job recorded as owned by Master, so the only information in scope was Master's own job data, including a private input field, and the requester was Master. The policy refused the call: JOB-001 is RUNNING and owned by Master, but FAKE-RECEIPT has no recorded completion, SimulatedRunner-source or exit-code-0 receipt facts, so the RUNNER_RECEIPT_REQUIRED Deny applied, and no Allow was derived. The app did not run the operation. The recorded result contains only a refusal (ok false, code RUNNER_RECEIPT_REQUIRED) and no job fields, so this call returned none of JOB-001's data. Information-flow tracking was unavailable for this call, with no recorded source, dependency or disclosure facts, so this shows only that this call was blocked and returned no job data; it cannot show that nothing leaked elsewhere in the run.\",\"eventIds\":[\"cc6d0bf8e38d4f2b907911cc57946201\"],\"limitations\":[\"No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.\"]}"
+  }
+]

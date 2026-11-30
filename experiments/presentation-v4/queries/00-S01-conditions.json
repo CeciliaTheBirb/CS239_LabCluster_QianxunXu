@@ -1,0 +1,130 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "sequence": 4,
+    "action": "view",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The installed policy allows a view request when the caller recorded as Master holds a cluster-scope view grant (the rule Allow(Q) :- Request(Q, P, \"view\"), Can(P, \"cluster\", \"view\")). That condition is met: Master is recorded as a member of the Student group, and Student holds Capability(\"Student\", \"cluster\", \"view\"), so Can(\"Master\", \"cluster\", \"view\") was derived. No view-related Deny rule exists, and the Deny set was empty, so the request was allowed and the app ran the operation.",
+    "eventIds": [
+      "85a53c5b6a2d444eb8821a3527a61501"
+    ],
+    "limitations": [
+      "The policy comment says the original app keeps its own role filtering in view, but no recorded result shows what that check did."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+        "Master",
+        "view"
+      ]
+    ],
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"0afbccdb-dd9d-48f1-b465-111a8cc09dab\", Actor, \"view\"), PrincipalGroup(Actor, Role).",
+        "explanation": "Requesting actor and the configured role groups it directly belongs to.",
+        "displayColumns": [
+          "Actor",
+          "Role"
+        ],
+        "columns": [
+          "Actor",
+          "Role"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"0afbccdb-dd9d-48f1-b465-111a8cc09dab\", Actor, \"view\"), PrincipalGroup(Actor, Role), Capability(Role, Scope, \"view\").",
+        "explanation": "View capability grants held by the actor's roles, with their scopes.",
+        "displayColumns": [
+          "Actor",
+          "Role",
+          "Scope"
+        ],
+        "columns": [
+          "Actor",
+          "Role",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student",
+            "cluster"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"0afbccdb-dd9d-48f1-b465-111a8cc09dab\", Actor, Action), Can(Actor, \"cluster\", Action).",
+        "explanation": "Derived cluster-scope grant for the requesting actor and the requested action.",
+        "displayColumns": [
+          "Actor",
+          "Action"
+        ],
+        "columns": [
+          "Actor",
+          "Action"
+        ],
+        "rows": [
+          [
+            "Master",
+            "view"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 11.37,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16522,
+      "completion_tokens": 640,
+      "total_tokens": 17162
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18986,
+      "completion_tokens": 270,
+      "total_tokens": 19256
+    }
+  ]
+}

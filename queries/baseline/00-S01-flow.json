@@ -1,0 +1,81 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "sequence": 4,
+    "action": "view",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "flow",
+  "result": {
+    "status": "answered",
+    "answer": "The selected call was a 'view' request by Master with no recorded parameters. The policy allows a view when the requester has the cluster 'view' permission, and Master has it through its Student group membership. No Deny applied, so the app ran the operation and recorded the response. Master received the cluster's public state: two idle nodes (cpu-1 and gpu-1, each with 8 cores and 32 GB), the cluster policy with the Master and PhD quotas, and empty lists of jobs, approvals and receipts. Because the job list was empty, this response contained no job-owner or private job data. No source, dependency or disclosure facts were recorded for this call (flow status is unavailable), so the evidence shows only what Master was allowed to see and what was returned, not where that data came from or where it went afterward.",
+    "eventIds": [
+      "85a53c5b6a2d444eb8821a3527a61501"
+    ],
+    "limitations": [
+      "No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+        "Master",
+        "view"
+      ]
+    ],
+    "eventId": "85a53c5b6a2d444eb8821a3527a61501",
+    "templateId": "flow",
+    "interpretation": "Whose information could this tool call disclose, to whom, and what source, dependency and disclosure evidence was recorded?",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": []
+      }
+    ],
+    "effects": null,
+    "flow": {
+      "predicates": [],
+      "recordedInputs": [],
+      "status": "unavailable"
+    },
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "0afbccdb-dd9d-48f1-b465-111a8cc09dab",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 5.26,
+  "usage": [
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16583,
+      "completion_tokens": 331,
+      "total_tokens": 16914
+    }
+  ]
+}

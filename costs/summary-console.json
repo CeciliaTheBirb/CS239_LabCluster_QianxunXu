@@ -1,0 +1,54 @@
+{
+  "groups": {
+    "harness-translation": {
+      "requestsWithUsage": 2,
+      "prompt_tokens": 101040,
+      "completion_tokens": 3466,
+      "total_tokens": 104506
+    },
+    "application-results": {
+      "requestsWithUsage": 1435,
+      "prompt_tokens": 3581366,
+      "completion_tokens": 297224,
+      "total_tokens": 3878590
+    },
+    "application-campaign-pilot": {
+      "requestsWithUsage": 82,
+      "prompt_tokens": 233795,
+      "completion_tokens": 16839,
+      "total_tokens": 250634
+    },
+    "qa-baseline": {
+      "requestsWithUsage": 176,
+      "prompt_tokens": 3005747,
+      "completion_tokens": 99486,
+      "total_tokens": 3105233
+    },
+    "qa-candidate": {
+      "requestsWithUsage": 170,
+      "prompt_tokens": 3246858,
+      "completion_tokens": 100321,
+      "total_tokens": 3347179
+    },
+    "qa-candidate-v4": {
+      "requestsWithUsage": 169,
+      "prompt_tokens": 3235656,
+      "completion_tokens": 92606,
+      "total_tokens": 3328262
+    },
+    "qa-baseline/failed-attempt-1795982900361041126": {
+      "requestsWithUsage": 3,
+      "prompt_tokens": 48157,
+      "completion_tokens": 4319,
+      "total_tokens": 52476
+    },
+    "experimental-presentation-v4": {
+      "requestsWithUsage": 1,
+      "prompt_tokens": 19273,
+      "completion_tokens": 13423,
+      "total_tokens": 32696
+    }
+  },
+  "completedCodingSessions": 0,
+  "incompleteCodingSessions": 0
+}

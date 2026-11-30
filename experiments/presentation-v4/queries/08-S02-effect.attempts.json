@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"The call was allowed, the app ran submit_job, and it succeeded: the outcome was applied and the recorded response was ok: true, creating job JOB-001 in state QUEUED. So this was not a refused call, an app error or an unknown outcome. The confirmed changes added these facts for JOB-001 and removed none: owner Master, node type CPU, 2 CPU cores, 4 GB memory, 10 minutes runtime, state QUEUED, submission sequence 1, version 1, 0 waiting dispatches, a task hash and the job's private input. The response also showed the title Master thesis analysis, review outcome AWAITING_REVIEW, no approval and no run, but these values were not among the confirmed policy-fact changes.\",\"eventIds\":[\"85e0f1926d0846b8a4d2c4c02a96420a\"],\"limitations\":[\"The job title, AWAITING_REVIEW outcome and empty approval and run values appear only in the app's response; no recorded policy-fact change confirms that state.\"]}"
+  }
+]

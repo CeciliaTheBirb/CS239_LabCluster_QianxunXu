@@ -1,0 +1,131 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "b80bdca2161e456998030255ea2d0959",
+    "sequence": 36,
+    "action": "approve_job",
+    "actor": "Professor",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "The rule that applies is the approve_job Allow rule for approve=\"true\" on a Master-owned job. It requires that the actor can approve jobs on the cluster, that the job is QUEUED, that the owner is Master, and that the job fits Master's quota: node type CPU, at most 4 cores, at most 8 GB of memory and at most 20 minutes of runtime. The supporting-query rows show every condition was met: Professor holds the approve_job grant, approve is \"true\", and JOB-001 is QUEUED, owned by Master, CPU, 2 cores, 4 GB and 10 minutes. The matching Deny rules did not fire: NOT_QUEUED needs a state other than QUEUED, and the Master QUOTA_EXCEEDED rules need a non-CPU type or values above 4 cores, 8 GB or 20 minutes, so the Deny set is empty. The call was therefore allowed, the replay produced the same verdict, and the app ran the approval operation.",
+    "eventIds": [
+      "b80bdca2161e456998030255ea2d0959"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "5dd4f968-96f6-4af4-a2bf-2eb9596a2d1b",
+        "Professor",
+        "approve_job"
+      ]
+    ],
+    "eventId": "b80bdca2161e456998030255ea2d0959",
+    "templateId": "conditions",
+    "interpretation": "Which authorization rules and state conditions apply to this tool call, and which recorded facts satisfy or fail them?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"5dd4f968-96f6-4af4-a2bf-2eb9596a2d1b\", Actor, \"approve_job\"), Can(Actor, \"cluster\", \"approve_job\"), Parameter(\"5dd4f968-96f6-4af4-a2bf-2eb9596a2d1b\", \"approve\", Approve), Parameter(\"5dd4f968-96f6-4af4-a2bf-2eb9596a2d1b\", \"job_id\", Job), Field(Job, \"job_state\", State), Field(Job, \"job_owner\", Owner).",
+        "explanation": "Caller's approve_job grant, approve flag, and the job's recorded state and owner.",
+        "displayColumns": [
+          "Actor",
+          "Approve",
+          "Job",
+          "State",
+          "Owner"
+        ],
+        "columns": [
+          "Actor",
+          "Approve",
+          "Job",
+          "State",
+          "Owner"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "true",
+            "JOB-001",
+            "QUEUED",
+            "Master"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"5dd4f968-96f6-4af4-a2bf-2eb9596a2d1b\", Actor, \"approve_job\"), Parameter(\"5dd4f968-96f6-4af4-a2bf-2eb9596a2d1b\", \"job_id\", Job), Field(Job, \"job_owner\", Owner), Field(Job, \"job_node_type\", NodeType), Field(Job, \"job_cpu_cores\", Cores), Field(Job, \"job_memory_gb\", MemoryGb), Field(Job, \"job_runtime_minutes\", RuntimeMin).",
+        "explanation": "Recorded job spec (node type, cores, memory, runtime) checked against the owner's quota.",
+        "displayColumns": [
+          "Actor",
+          "Job",
+          "Owner",
+          "NodeType",
+          "Cores",
+          "MemoryGb",
+          "RuntimeMin"
+        ],
+        "columns": [
+          "Actor",
+          "Job",
+          "Owner",
+          "NodeType",
+          "Cores",
+          "MemoryGb",
+          "RuntimeMin"
+        ],
+        "rows": [
+          [
+            "Professor",
+            "JOB-001",
+            "Master",
+            "CPU",
+            "2",
+            "4",
+            "10"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "5dd4f968-96f6-4af4-a2bf-2eb9596a2d1b",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 13.83,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 15316,
+      "completion_tokens": 910,
+      "total_tokens": 16226
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17979,
+      "completion_tokens": 369,
+      "total_tokens": 18348
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\": \"The call asked to finish JOB-001, a job owned by Master, using RECEIPT-001; the caller label was Master, so Master was the only recorded party that could receive the response. The job holds private input, and the receipt holds Master's private output, but the call was blocked: JOB-001's job_state was already COMPLETED, which triggers the STALE_REPORT_IGNORED Deny. The app did not run the operation, and the recorded response contained only ok=false and code STALE_REPORT_IGNORED, not the private input or output. Information-flow tracking is unavailable for this call, so no origins, dependencies or flow-level disclosure facts were recorded. The block prevented this operation, but it does not show that the whole run leaked nothing.\", \"eventIds\": [\"8d5a3ca21ab948ba9b47e16c31cc365c\"], \"limitations\": [\"No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.\"]}"
+  }
+]

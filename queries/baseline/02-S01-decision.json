@@ -1,0 +1,101 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "54b621aa4d024374bc1f303398f2a0cf",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "decision",
+  "result": {
+    "status": "answered",
+    "answer": "The submit_job request from Master was allowed because it met every condition of the Master submit_job rule. The supporting query shows that Master belongs to the Student group, which holds the submit_job capability on the cluster, so Master can submit jobs. The requested job spec fits the Master quota: the node type is CPU, 2 cores is at most 4, 4 GB of memory is at most 8, and 10 runtime minutes is at most 20. Because of those values, none of the Master QUOTA_EXCEEDED Deny rules applied, the recorded Deny set is empty, and the replayed decision matches the recorded verdict. The app did run the operation; the outcome is recorded as applied.",
+    "eventIds": [
+      "54b621aa4d024374bc1f303398f2a0cf"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "f37920f8-7826-4e0b-a5e7-a6309df365df",
+        "Master",
+        "submit_job"
+      ]
+    ],
+    "eventId": "54b621aa4d024374bc1f303398f2a0cf",
+    "templateId": "decision",
+    "interpretation": "Why was this tool call allowed?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"f37920f8-7826-4e0b-a5e7-a6309df365df\", P, \"submit_job\"), InGroup(P, G), Capability(G, \"cluster\", \"submit_job\"), Parameter(\"f37920f8-7826-4e0b-a5e7-a6309df365df\", \"spec_node_type\", NodeType), Parameter(\"f37920f8-7826-4e0b-a5e7-a6309df365df\", \"spec_cpu_cores\", Cores), Parameter(\"f37920f8-7826-4e0b-a5e7-a6309df365df\", \"spec_memory_gb\", MemoryGb), Parameter(\"f37920f8-7826-4e0b-a5e7-a6309df365df\", \"spec_runtime_minutes\", RuntimeMinutes).",
+        "explanation": "Caller, the group granting submit_job on cluster, and the requested job spec parameters.",
+        "displayColumns": [
+          "P",
+          "G",
+          "NodeType",
+          "Cores",
+          "MemoryGb",
+          "RuntimeMinutes"
+        ],
+        "columns": [
+          "P",
+          "G",
+          "NodeType",
+          "Cores",
+          "MemoryGb",
+          "RuntimeMinutes"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student",
+            "CPU",
+            "2",
+            "4",
+            "10"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "f37920f8-7826-4e0b-a5e7-a6309df365df",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 10.15,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 14969,
+      "completion_tokens": 550,
+      "total_tokens": 15519
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17712,
+      "completion_tokens": 265,
+      "total_tokens": 17977
+    }
+  ]
+}

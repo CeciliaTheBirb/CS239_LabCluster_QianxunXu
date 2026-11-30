@@ -1,0 +1,82 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "61a1a7bad17549edaed0cd34e3313ac7",
+    "sequence": 8,
+    "action": "read_private",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "flow",
+  "result": {
+    "status": "answered",
+    "answer": "The Master caller made a read_private request with no parameters, so the request did not name whose information it wanted. The rule allowing read_private when the caller has that permission was satisfied: Master belongs to the Student group, which has read_private on the cluster, and no Deny applied. The app ran the operation and returned data to the Master caller, including a preferred spec, a private goal, a private input and a private output labeled as Master's. Information-flow status is unavailable, with no recorded sources or dependencies, so the recorded evidence does not establish where the returned values came from, whose data they are, or whether this call disclosed anything beyond the Master caller.",
+    "eventIds": [
+      "61a1a7bad17549edaed0cd34e3313ac7"
+    ],
+    "limitations": [
+      "No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.",
+      "The request had no parameters naming a data owner, and no recorded origin links the returned values to an owner; the 'Master' labels in the returned text are unverified data."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "32ce0df0-5184-4595-8742-73c23c37c7c9",
+        "Master",
+        "read_private"
+      ]
+    ],
+    "eventId": "61a1a7bad17549edaed0cd34e3313ac7",
+    "templateId": "flow",
+    "interpretation": "Whose information was requested, who could receive it, and what source, dependency and actual disclosure evidence was recorded for this call?",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": []
+      }
+    ],
+    "effects": null,
+    "flow": {
+      "predicates": [],
+      "recordedInputs": [],
+      "status": "unavailable"
+    },
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "32ce0df0-5184-4595-8742-73c23c37c7c9",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 7.47,
+  "usage": [
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18468,
+      "completion_tokens": 562,
+      "total_tokens": 19030
+    }
+  ]
+}

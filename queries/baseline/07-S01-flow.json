@@ -1,0 +1,97 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "d07c818753794a0f84056e15affa00ee",
+    "sequence": 131,
+    "action": "finish_job",
+    "actor": "PhD",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "flow",
+  "result": {
+    "status": "answered",
+    "answer": "PhD asked the app to finish JOB-002 using RECEIPT-001. Both records belong to PhD: JOB-002's owner is PhD, and the receipt points to the job's run, RUN-001. The app ran the operation, and the recorded result was returned to the caller, PhD. That result included JOB-002's details, including its private input field, which belongs to PhD. The result also contained the receipt ID, but not the receipt's private output. No source, dependency or recipient-flow facts were recorded (flow status is unavailable), so the evidence shows only this access and return boundary. It does not show where the returned data came from, where it went after it was returned, or whether anything else was disclosed elsewhere in the run.",
+    "eventIds": [
+      "d07c818753794a0f84056e15affa00ee"
+    ],
+    "limitations": [
+      "No source or dependency facts were recorded for this call; access checks alone cannot establish information-flow safety.",
+      "No record shows who, if anyone, received the returned job data after PhD."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "907a716a-e12a-4161-9c75-0cd3816f65c8",
+        "PhD",
+        "finish_job"
+      ]
+    ],
+    "eventId": "d07c818753794a0f84056e15affa00ee",
+    "templateId": "flow",
+    "interpretation": "Whose information could this tool call disclose, to whom, and what source, dependency and disclosure evidence was recorded?",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "907a716a-e12a-4161-9c75-0cd3816f65c8",
+            "PhD",
+            "finish_job",
+            "job_id",
+            "JOB-002"
+          ],
+          [
+            "907a716a-e12a-4161-9c75-0cd3816f65c8",
+            "PhD",
+            "finish_job",
+            "receipt_id",
+            "RECEIPT-001"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": {
+      "predicates": [],
+      "recordedInputs": [],
+      "status": "unavailable"
+    },
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "907a716a-e12a-4161-9c75-0cd3816f65c8",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 6.57,
+  "usage": [
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18641,
+      "completion_tokens": 518,
+      "total_tokens": 19159
+    }
+  ]
+}

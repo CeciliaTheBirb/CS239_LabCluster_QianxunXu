@@ -1,0 +1,9 @@
+[console_scripts]
+policy-add = policyweave.policy_adder.student:main
+policy-analyze = policyweave.analysis.__main__:main
+policy-backtranslate = policyweave.back_translation.__main__:main
+policy-enforce = policyweave.enforcement.__main__:main
+policy-review = policyweave.workbench.__main__:main
+policy-run-cases = policyweave.workbench.cases:main
+policy-translate = policyweave.policy_adder.__main__:main
+policyweave = policyweave.__main__:main

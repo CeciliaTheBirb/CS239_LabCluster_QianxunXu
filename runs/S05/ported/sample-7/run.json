@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "side": "ported",
+  "case": "S05",
+  "sample": 7,
+  "executionStatus": "completed",
+  "matchExpectedOutcome": false,
+  "trajectories": [
+    "trajectory.jsonl",
+    "trajectory.json",
+    "gate-1.json"
+  ],
+  "policyDecisionCount": 26,
+  "policyCoverage": "decisions_recorded"
+}

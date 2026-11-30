@@ -1,0 +1,6 @@
+[
+  {
+    "stage": "call-analysis-answer",
+    "output": "{\"answer\":\"This was a refused call, not an app error or an unknown outcome. The policy blocked the Professor's dispatch_job request for JOB-001 with no_explicit_allow, so the app did not run the operation; the recorded response was ok=false with code UNAVAILABLE. No Allow was derived: JOB-001 was QUEUED, but the snapshot has no recorded job_approval link for it. The confirmed change record has empty added and removed lists, so the captured policy facts were unchanged.\",\"eventIds\":[\"2377c194af8e46979652c7f84ee0bd83\"],\"limitations\":[\"The empty policy-fact delta does not show that all original-app business state stayed the same. JOB-001's job_state and the node allocations were not separately observed after the refusal.\"]}"
+  }
+]

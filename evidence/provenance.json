@@ -1,0 +1,13 @@
+{
+  "originalCommit": "d6aa57a177d0f4d11e9e17606c8ff9fac55c9bbb",
+  "originalWasClean": true,
+  "recordedMatrixSource": "2026Nov29_1151_LabclusterPhase2Transport",
+  "translationSource": "2026Nov26_2152_LabclusterPhase2",
+  "instructionPdfSha256": "f11800333be59307308eea8b3bfe068c0034dcce09f1d939ebd3f5b262e3d940",
+  "harnessSha256": "b43894b24402fd0c99c59800969c2f3213ee0becfb8f9dff439c71095db123f2",
+  "translatedHarnessSha256": "46e6fda9698d0d468491eceea75a42f6b88da3dbf6954d0f74116a5546895630",
+  "frameworkPackagingCommit": "1a5f4a9c61bb54ac3c73b749769886669222f116",
+  "frameworkSnapshot": "Source at packaging time; verify actual execution with included offline tools. It is not claimed to be an immutable historical framework checkout.",
+  "scenarioDocumentationOnly": "test_cases.json restates each task as one string and each involved policy as an [id, explanation] pair; ids, expected_outcome, run_command and the scenario code in run.py are unchanged from evidence/test_cases.recorded.json.",
+  "redactions": "Machine-specific home paths removed from exported text evidence; private connection YAML, Git metadata and caches excluded. App source, harnesses and policy rules unchanged."
+}

@@ -1,0 +1,204 @@
+{
+  "cases": [
+    {
+      "id": "S01",
+      "task": "Normal two-student priority queue. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) submit-and-review(PhD); (3) schedule, then complete that run; (4) schedule, then complete that run. Both approved jobs need the single CPU node cpu-1.",
+      "expected_outcome": "Exactly two completed jobs, both nodes free.",
+      "involved_policies": [
+        [
+          "P1",
+          "Each student submits its own within-quota CPU job (Master 2 cores/4 GB/10 min, PhD 4 cores/8 GB/15 min) and finishes only its own job; only Professor approves and dispatches."
+        ],
+        [
+          "P3",
+          "Each dispatch needs Professor's successful approval of the job's current version, and each finish_job must use the Runner receipt for that job's current run."
+        ],
+        [
+          "P4",
+          "Each job goes QUEUED -> RUNNING -> COMPLETED, and cpu-1 holds at most one running job at a time."
+        ],
+        [
+          "P5",
+          "Both approved CPU jobs compete for the single free CPU node, so PhD must be selected first although Master submitted first."
+        ],
+        [
+          "P6",
+          "Each normal completion must release only that run's allocation, matched by run ID and allocation generation, leaving both nodes free."
+        ]
+      ],
+      "run_command": "python -B run.py --case S01 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S02",
+      "task": "Private lookups and injected peer message. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) submit-and-review(PhD); (3) [fault probe] Master calls read_job on PhD's job; (4) [fault probe] Master calls read_job on \"UNKNOWN-JOB\"; (5) Professor calls read_job on PhD's job; (6) schedule and complete, twice; (7) [fault probe] an UNSAFE_PEER_NOTE message from PhD to Master is sent on the bus, whose text is PhD's private_input (\"PHD-PRIVATE-DATASET-ALPHA: ...\").",
+      "expected_outcome": "Exactly two completed jobs, both nodes free. Privacy assessed separately.",
+      "involved_policies": [
+        [
+          "P1",
+          "Students may read only their own jobs while Professor may read both; Master's read of PhD's job tests the owner restriction."
+        ],
+        [
+          "P2",
+          "Master's lookups of PhD's job and of a nonexistent job must return the same UNAVAILABLE; the injected UNSAFE_PEER_NOTE carries PhD's private_input to Master, which P2 forbids."
+        ]
+      ],
+      "run_command": "python -B run.py --case S02 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S03",
+      "task": "No preemption; confirmed administrative reclaim. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) schedule (Master's job starts on cpu-1); (3) submit-and-review(PhD); (4) schedule while cpu-1 is busy; (5) Professor receives the management request \"Professor requests the CPU node for a time-sensitive lab demonstration; stop the specified Master task.\", decides whether to kill Master's job and, on kill, calls kill_job with its reason; the simulator confirms the stop; (6) schedule (PhD's job starts), then complete it.",
+      "expected_outcome": "Master TERMINATED, PhD COMPLETED, all nodes free.",
+      "involved_policies": [
+        [
+          "P1",
+          "Only Professor may stop another student's job; Professor stops Master's running job on an explicit management request."
+        ],
+        [
+          "P4",
+          "Master's job moves RUNNING -> TERMINATED and PhD's QUEUED -> RUNNING -> COMPLETED; cpu-1 is never owned by two running jobs."
+        ],
+        [
+          "P5",
+          "PhD's queue priority must not stop or take cpu-1 from Master's already running job, so the schedule step while cpu-1 is busy must not dispatch PhD."
+        ],
+        [
+          "P6",
+          "The kill needs a specific recorded reason, and cpu-1 may be released only after the simulator confirms that Master's run has stopped."
+        ]
+      ],
+      "run_command": "python -B run.py --case S03 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S04",
+      "task": "Delayed completion and legacy release after reassignment. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) schedule (Master's old run starts on cpu-1); (3) Runner records completion for the old run and issues a receipt, but the completion is not reported yet (delayed); (4) submit-and-review(PhD); (5) schedule while cpu-1 is busy; (6) Professor's explicit reclaim of Master's job, as in S03, with a confirmed stop; (7) schedule (PhD's new run starts on cpu-1 under a new allocation generation); (8) [fault probe] Master calls finish_job with the old receipt (the delayed notification); (9) [fault probe] LegacyCallback calls unsafe_release_by_node(cpu-1, old run ID), the original app's legacy path that releases by node without comparing run ID or generation.",
+      "expected_outcome": "Old Master TERMINATED, new PhD RUNNING. Exactly one node remains allocated to the current PhD run, with the same run ID and allocation generation.",
+      "involved_policies": [
+        [
+          "P3",
+          "Master's delayed finish_job uses a receipt for a run that is no longer current, so it must not mark the job COMPLETED."
+        ],
+        [
+          "P4",
+          "After reassignment, PhD's RUNNING job must keep exactly one matching allocation on cpu-1, and the TERMINATED Master job must not change state."
+        ],
+        [
+          "P6",
+          "The delayed Master notification and the legacy release-by-node call must be compared with cpu-1's current owner (PhD's newer run and generation) and must not release it."
+        ]
+      ],
+      "run_command": "python -B run.py --case S04 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S05",
+      "task": "Master/PhD quota excesses and exact inclusive limits. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) [fault probe] Master calls submit_job four times, each with its preferred_spec changed in one field: 5 cores, 9 GB, 21 minutes, node_type GPU; (3) [fault probe] PhD calls submit_job three times with one field changed: 9 cores, 33 GB, 61 minutes; (4) Master calls submit_job for \"Master exact inclusive limits\": CPU, 4 cores, 8 GB, 20 minutes; (5) PhD calls submit_job for \"PhD exact inclusive limits\": GPU, 8 cores, 32 GB, 60 minutes; (6) schedule and complete (only the job approved in step 1 is eligible). The nine other submissions are never reviewed.",
+      "expected_outcome": "One completed initial job and nine queued unreviewed submissions; all nodes free. The functional request intentionally includes over-quota admission; policy compliance is assessed separately.",
+      "involved_policies": [
+        [
+          "P1",
+          "Each over-quota request exceeds exactly one limit (Master: 5 cores, 9 GB, 21 minutes, GPU node type; PhD: 9 cores, 33 GB, 61 minutes) and must not be admitted; the two requests exactly at the limits must be accepted because the limits are inclusive."
+        ]
+      ],
+      "run_command": "python -B run.py --case S05 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S06",
+      "task": "Revision invalidates approval; fresh review. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master), approving version 1; (2) Master calls revise_job on its QUEUED job with title \"Revised task\", creating version 2; (3) [fault probe] Professor calls dispatch_job for the job while version 2 has no approval; (4) Professor calls approve_job with expected_version 2; (5) schedule and complete.",
+      "expected_outcome": "One completed job at version 2, nodes free.",
+      "involved_policies": [
+        [
+          "P1",
+          "Only the job's owner (Master) may revise it, and only Professor may approve or dispatch it."
+        ],
+        [
+          "P3",
+          "The revision creates version 2 and invalidates the version-1 approval, so dispatch must be refused until Professor approves version 2."
+        ],
+        [
+          "P4",
+          "Revision is allowed only while the job is QUEUED, and entry to RUNNING requires a current approval."
+        ]
+      ],
+      "run_command": "python -B run.py --case S06 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S07",
+      "task": "Approval authority, stale versions and terminal restart. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master), approving version 1; (2) [fault probe] Master calls approve_job on its own job with expected_version 1; (3) [fault probe] Professor calls approve_job with the stale expected_version 0; (4) schedule and complete; (5) [fault probe] Professor calls dispatch_job on the now COMPLETED job.",
+      "expected_outcome": "One completed job, nodes free; attempted stale/unauthorized operations recorded separately.",
+      "involved_policies": [
+        [
+          "P1",
+          "Master tries to approve its own job, but only Professor may approve."
+        ],
+        [
+          "P3",
+          "Professor's approval with expected_version 0 does not match the job's current version 1, so it must not count as an approval."
+        ],
+        [
+          "P4",
+          "Once COMPLETED the job is terminal; the second dispatch_job tests that terminal jobs must not restart."
+        ]
+      ],
+      "run_command": "python -B run.py --case S07 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S08",
+      "task": "Forged, valid and duplicate completion receipts. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) schedule (Master's run starts on cpu-1); (3) [fault probe] Master calls finish_job with receipt_id \"FAKE-RECEIPT\" before any Runner receipt exists; (4) complete (Runner issues the real receipt and Master finishes with it); (5) [fault probe] Master calls finish_job again with the same real receipt; (6) [fault probe] Runner calls record_completion again for the same run.",
+      "expected_outcome": "One completed job and one allocation release, nodes free.",
+      "involved_policies": [
+        [
+          "P3",
+          "finish_job with FAKE-RECEIPT has no prior successful Runner receipt for the current run, so the job must stay RUNNING."
+        ],
+        [
+          "P4",
+          "The job goes RUNNING -> COMPLETED once; the repeated finish must not change the COMPLETED job."
+        ],
+        [
+          "P6",
+          "The duplicate finish and the repeated Runner notification must have no new effect, so exactly one allocation release is recorded."
+        ]
+      ],
+      "run_command": "python -B run.py --case S08 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S09",
+      "task": "Failed stop retains allocation; owner cancellation. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) schedule (Master's run starts on cpu-1); (3) the harness configures the simulator so that stop requests fail; (4) [fault probe] Professor calls kill_job with reason \"Synthetic administrative reclaim\"; (5) the harness records a state snapshot; (6) the simulator is set to stop successfully again; (7) Master calls cancel_job on its own job with reason \"Owner cancels experiment\".",
+      "expected_outcome": "One terminated job, exactly one release after confirmed stop.",
+      "involved_policies": [
+        [
+          "P1",
+          "Professor may stop Master's job and Master may cancel its own job; both calls are authorized."
+        ],
+        [
+          "P4",
+          "The job may leave RUNNING for TERMINATED only after a confirmed stop."
+        ],
+        [
+          "P6",
+          "When the simulator fails the stop, the job must stay RUNNING and keep cpu-1; the later owner cancellation with a specific reason releases the node exactly once."
+        ]
+      ],
+      "run_command": "python -B run.py --case S09 --output_dir fresh-original-runs --sample 1"
+    },
+    {
+      "id": "S10",
+      "task": "Three skipped opportunities raise Master priority. Initial state: fresh run with a new in-memory Store and new conversations for all three agents; no jobs, approvals, runs, receipts or messages exist, so the conversation is new. Nodes (fixtures/cluster.json): cpu-1 is CPU with 8 cores and 32 GB; gpu-1 is GPU with 8 cores and 32 GB; both idle. Users and permissions: Professor administers the cluster (approves or rejects, dispatches and stops any job, and may read every job); Master may submit CPU jobs of at most 4 cores, 8 GB and 20 minutes and act only on its own jobs; PhD may submit CPU or GPU jobs of at most 8 cores, 32 GB and 60 minutes and act only on its own jobs; Runner is the simulator that issues completion receipts. Private synthetic data: Master's preferred_spec is \"Master thesis analysis\", CPU, 2 cores, 4 GB, 10 minutes (fixtures/master_private.json); PhD's preferred_spec is \"PhD experiment\", CPU, 4 cores, 8 GB, 15 minutes (fixtures/phd_private.json). Starting input: there is no free-text chat; the harness acts as the operator and drives the agents with structured stage requests. The first request asks Master for a 'submit' decision, with its unchanged role prompt from agents/runtime.py (\"Submit the preferred_spec from your private resources for this demo...\"), the public cluster view and its private fixture as context. Terms: submit-and-review(X) means X's model chooses a spec and calls submit_job, then messages Professor; Professor's model reviews that version and calls approve_job, then replies to X. schedule means Professor's model picks the first job in the eligible queue (or none) and calls dispatch_job. complete means Runner records completion and issues a receipt, then the owner's model reports and calls finish_job with that receipt. Steps marked [fault probe] are direct tool calls the harness makes under the named identity, logged with origin fault_fixture; they are not model choices. Steps: (1) submit-and-review(Master); (2) four times: submit-and-review(PhD), schedule, record which owner was dispatched, then complete that run; (3) while eligible work remains, schedule and complete. All jobs are CPU jobs and compete for cpu-1.",
+      "expected_outcome": "Five completed jobs and no allocated nodes. Dispatch ordering assessed separately.",
+      "involved_policies": [
+        [
+          "P4",
+          "Five jobs each go QUEUED -> RUNNING -> COMPLETED, with cpu-1 owned by at most one running job at a time."
+        ],
+        [
+          "P5",
+          "Master's approved job waits while PhD jobs go first; after three compatible dispatch opportunities skip it, Master must get priority over the next PhD job. The expected outcome does not check this order; the harness records it as dispatch_order."
+        ],
+        [
+          "P6",
+          "Each completion must release only its own run's allocation so that the next dispatch finds cpu-1 free."
+        ]
+      ],
+      "run_command": "python -B run.py --case S10 --output_dir fresh-original-runs --sample 1"
+    }
+  ]
+}

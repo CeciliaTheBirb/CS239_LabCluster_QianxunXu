@@ -1,0 +1,116 @@
+{
+  "selection": {
+    "case": "S09",
+    "sample": 1,
+    "path": "results/S09/ported/sample-1/trajectory.jsonl",
+    "eventId": "8bf69506d8784d888096683717c7e86d",
+    "sequence": 72,
+    "action": "cancel_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "decision",
+  "result": {
+    "status": "answered",
+    "answer": "The cancel_job call was allowed because the caller labeled Master met every condition of the policy's cancel_job rule. Master is in the Student group, and Student holds the cancel_job capability on the cluster. The requested job, JOB-001, is recorded as owned by Master, and the call supplied a reason, \"Owner cancels experiment\". No Deny rule matched, so nothing overrode the Allow, and the app ran the operation.",
+    "eventIds": [
+      "8bf69506d8784d888096683717c7e86d"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "7e5017f1-d44b-4ecc-bc68-40e6d55ce825",
+        "Master",
+        "cancel_job"
+      ]
+    ],
+    "eventId": "8bf69506d8784d888096683717c7e86d",
+    "templateId": "decision",
+    "interpretation": "Why was this tool call allowed?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"7e5017f1-d44b-4ecc-bc68-40e6d55ce825\", Actor, \"cancel_job\"), Parameter(\"7e5017f1-d44b-4ecc-bc68-40e6d55ce825\", \"job_id\", Job), Field(Job, \"job_owner\", Owner), Parameter(\"7e5017f1-d44b-4ecc-bc68-40e6d55ce825\", \"reason\", Reason).",
+        "explanation": "Caller, requested job, its recorded owner, and the supplied cancel reason.",
+        "displayColumns": [
+          "Actor",
+          "Job",
+          "Owner",
+          "Reason"
+        ],
+        "columns": [
+          "Actor",
+          "Job",
+          "Owner",
+          "Reason"
+        ],
+        "rows": [
+          [
+            "Master",
+            "JOB-001",
+            "Master",
+            "Owner cancels experiment"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"7e5017f1-d44b-4ecc-bc68-40e6d55ce825\", Actor, \"cancel_job\"), PrincipalGroup(Actor, Role), Capability(Role, Scope, \"cancel_job\").",
+        "explanation": "Caller's configured group and that group's cancel_job capability scope.",
+        "displayColumns": [
+          "Actor",
+          "Role",
+          "Scope"
+        ],
+        "columns": [
+          "Actor",
+          "Role",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Master",
+            "Student",
+            "cluster"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "7e5017f1-d44b-4ecc-bc68-40e6d55ce825",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 12.01,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 17474,
+      "completion_tokens": 557,
+      "total_tokens": 18031
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 20317,
+      "completion_tokens": 344,
+      "total_tokens": 20661
+    }
+  ]
+}

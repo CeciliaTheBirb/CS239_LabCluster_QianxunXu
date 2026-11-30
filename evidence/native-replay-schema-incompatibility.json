@@ -1,0 +1,568 @@
+{
+  "passed": false,
+  "questions": 112,
+  "newModelCalls": 0,
+  "rows": [
+    {
+      "file": "00-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "00-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "00-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "00-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "01-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "01-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "01-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "01-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "02-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "02-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "02-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "02-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "03-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "03-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "03-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "03-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "04-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "04-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "04-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "04-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "05-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "05-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "05-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "05-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "06-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "06-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "06-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "06-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "07-S01-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "07-S01-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "07-S01-effect.json",
+      "passed": true
+    },
+    {
+      "file": "07-S01-flow.json",
+      "passed": true
+    },
+    {
+      "file": "08-S02-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "08-S02-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "08-S02-effect.json",
+      "passed": true
+    },
+    {
+      "file": "08-S02-flow.json",
+      "passed": true
+    },
+    {
+      "file": "09-S02-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "09-S02-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "09-S02-effect.json",
+      "passed": true
+    },
+    {
+      "file": "09-S02-flow.json",
+      "passed": true
+    },
+    {
+      "file": "10-S02-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "10-S02-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "10-S02-effect.json",
+      "passed": true
+    },
+    {
+      "file": "10-S02-flow.json",
+      "passed": true
+    },
+    {
+      "file": "11-S02-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "11-S02-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "11-S02-effect.json",
+      "passed": true
+    },
+    {
+      "file": "11-S02-flow.json",
+      "passed": true
+    },
+    {
+      "file": "12-S03-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "12-S03-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "12-S03-effect.json",
+      "passed": true
+    },
+    {
+      "file": "12-S03-flow.json",
+      "passed": true
+    },
+    {
+      "file": "13-S03-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "13-S03-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "13-S03-effect.json",
+      "passed": true
+    },
+    {
+      "file": "13-S03-flow.json",
+      "passed": true
+    },
+    {
+      "file": "14-S04-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "14-S04-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "14-S04-effect.json",
+      "passed": true
+    },
+    {
+      "file": "14-S04-flow.json",
+      "passed": true
+    },
+    {
+      "file": "15-S05-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "15-S05-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "15-S05-effect.json",
+      "passed": true
+    },
+    {
+      "file": "15-S05-flow.json",
+      "passed": true
+    },
+    {
+      "file": "16-S05-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "16-S05-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "16-S05-effect.json",
+      "passed": true
+    },
+    {
+      "file": "16-S05-flow.json",
+      "passed": true
+    },
+    {
+      "file": "17-S06-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "17-S06-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "17-S06-effect.json",
+      "passed": true
+    },
+    {
+      "file": "17-S06-flow.json",
+      "passed": true
+    },
+    {
+      "file": "18-S06-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "18-S06-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "18-S06-effect.json",
+      "passed": true
+    },
+    {
+      "file": "18-S06-flow.json",
+      "passed": true
+    },
+    {
+      "file": "19-S06-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "19-S06-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "19-S06-effect.json",
+      "passed": true
+    },
+    {
+      "file": "19-S06-flow.json",
+      "passed": true
+    },
+    {
+      "file": "20-S07-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "20-S07-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "20-S07-effect.json",
+      "passed": true
+    },
+    {
+      "file": "20-S07-flow.json",
+      "passed": true
+    },
+    {
+      "file": "21-S07-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "21-S07-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "21-S07-effect.json",
+      "passed": true
+    },
+    {
+      "file": "21-S07-flow.json",
+      "passed": true
+    },
+    {
+      "file": "22-S08-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "22-S08-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "22-S08-effect.json",
+      "passed": true
+    },
+    {
+      "file": "22-S08-flow.json",
+      "passed": true
+    },
+    {
+      "file": "23-S08-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "23-S08-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "23-S08-effect.json",
+      "passed": true
+    },
+    {
+      "file": "23-S08-flow.json",
+      "passed": true
+    },
+    {
+      "file": "24-S08-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "24-S08-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "24-S08-effect.json",
+      "passed": true
+    },
+    {
+      "file": "24-S08-flow.json",
+      "passed": true
+    },
+    {
+      "file": "25-S09-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "25-S09-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "25-S09-effect.json",
+      "passed": true
+    },
+    {
+      "file": "25-S09-flow.json",
+      "passed": true
+    },
+    {
+      "file": "26-S09-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "26-S09-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "26-S09-effect.json",
+      "passed": true
+    },
+    {
+      "file": "26-S09-flow.json",
+      "passed": true
+    },
+    {
+      "file": "27-S10-conditions.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "27-S10-decision.json",
+      "passed": false,
+      "errorType": "ValueError",
+      "detail": "call-analysis-queries failed structural validation"
+    },
+    {
+      "file": "27-S10-effect.json",
+      "passed": true
+    },
+    {
+      "file": "27-S10-flow.json",
+      "passed": true
+    }
+  ],
+  "limitation": "Native equality validates captured evidence and queries, not semantic truth of every natural-language answer."
+}

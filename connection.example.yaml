@@ -1,0 +1,14 @@
+provider: auto
+openai:
+  apiKey: ""
+  modelId: gpt-6.1-sol
+  reasoningEffort: medium
+anthropic:
+  apiKey: ""
+  modelId: claude-opus-5-5
+  reasoningEffort: medium
+codex-compatible-local-endpoint:
+  baseUrl: ""
+  modelId: ""
+  apiKey: ""
+  reasoningEffort: null

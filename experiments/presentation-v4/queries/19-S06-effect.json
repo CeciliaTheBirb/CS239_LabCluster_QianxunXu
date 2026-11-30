@@ -1,0 +1,113 @@
+{
+  "selection": {
+    "case": "S06",
+    "sample": 1,
+    "path": "results/S06/ported/sample-1/trajectory.jsonl",
+    "eventId": "2377c194af8e46979652c7f84ee0bd83",
+    "sequence": 50,
+    "action": "dispatch_job",
+    "actor": "Professor",
+    "allowed": false,
+    "reasons": [
+      "no_explicit_allow"
+    ]
+  },
+  "template": "effect",
+  "result": {
+    "status": "answered",
+    "answer": "This was a refused call, not an app error or an unknown outcome. The policy blocked the Professor's dispatch_job request for JOB-001 with no_explicit_allow, so the app did not run the operation; the recorded response was ok=false with code UNAVAILABLE. No Allow was derived: JOB-001 was QUEUED, but the snapshot has no recorded job_approval link for it. The confirmed change record has empty added and removed lists, so the captured policy facts were unchanged.",
+    "eventIds": [
+      "2377c194af8e46979652c7f84ee0bd83"
+    ],
+    "limitations": [
+      "The empty policy-fact delta does not show that all original-app business state stayed the same. JOB-001's job_state and the node allocations were not separately observed after the refusal."
+    ],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "c503b853-75b7-43f5-8fb7-b70313f1e390",
+        "Professor",
+        "dispatch_job"
+      ]
+    ],
+    "eventId": "2377c194af8e46979652c7f84ee0bd83",
+    "templateId": "effect",
+    "interpretation": "Did the app run this operation, did it succeed, and what confirmed state changed? Distinguish a refused call, an app error and an unknown outcome.",
+    "query": "?- Request(Q,Actor,Action).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(Q,Actor,Action), Parameter(Q,Name,Value).",
+        "explanation": "Recorded request arguments.",
+        "columns": [
+          "Q",
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "c503b853-75b7-43f5-8fb7-b70313f1e390",
+            "Professor",
+            "dispatch_job",
+            "job_id",
+            "JOB-001"
+          ]
+        ]
+      }
+    ],
+    "effects": {
+      "outcome": "blocked",
+      "effectCalled": false,
+      "resultRecorded": true,
+      "result": {
+        "code": "UNAVAILABLE",
+        "ok": false,
+        "policy": {
+          "decision": "blocked",
+          "reasonCodes": [],
+          "reasonType": "no_explicit_allow",
+          "requestId": "c503b853-75b7-43f5-8fb7-b70313f1e390"
+        }
+      },
+      "changes": {
+        "eventId": "c503b853-75b7-43f5-8fb7-b70313f1e390",
+        "added": [],
+        "removed": [],
+        "snapshot": {
+          "trajectoryId": "ba1524fb0d601b6b18ca41095eea9fb1eff67e48905d9ea213c0f9c0835b37ec",
+          "traceId": "9d1ce054d2bb47599b53291976015273",
+          "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291"
+        }
+      }
+    },
+    "flow": null,
+    "decision": {
+      "allowed": false,
+      "reasons": [
+        "no_explicit_allow"
+      ],
+      "outcome": "blocked",
+      "effectCalled": false
+    },
+    "gateEventId": "c503b853-75b7-43f5-8fb7-b70313f1e390",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 7.22,
+  "usage": [
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 19117,
+      "completion_tokens": 512,
+      "total_tokens": 19629
+    }
+  ]
+}

@@ -1,0 +1,1718 @@
+{
+  "version": 1,
+  "procedures": [
+    {
+      "id": "view-read-private-capability",
+      "title": "Viewing and private-file reads",
+      "summary": "Viewing the cluster and reading private files are permitted only for a caller with the matching capability: Professor directly, and PhD and Master through the Student group. Only the original application filters which jobs or private files are returned; this check does not.",
+      "ruleIds": [
+        "rule1",
+        "rule2"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "No parameter, ownership or job state is checked. A caller without the capability gets no permission and sees UNAVAILABLE, with no reason code."
+        },
+        {
+          "indent": 0,
+          "text": "The caller is identified by an unauthenticated name. The application's tool list rejects roles not listed for these tools, such as Runner, before this check runs."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"view\"), Can(P, \"cluster\", \"view\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"read_private\"), Can(P, \"cluster\", \"read_private\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Student\", \"cluster\", \"view\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "PrincipalGroup(\"PhD\", \"Student\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "with caller_context(self.role):"
+        },
+        {
+          "file": "source/core/tools.py",
+          "quote": "fn = guard_tool(self, name, a, fn)"
+        },
+        {
+          "file": "source/core/tools.py",
+          "quote": "if name not in ROLE_TOOLS.get(self.role,()):raise ApplicationError('Operation unavailable to this role.')"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "read-job-professor",
+      "title": "Professor reads any job",
+      "summary": "Reading a job is permitted for a caller named Professor with the read-job capability. This check has no job ID, existence or ownership condition. For a nonexistent job, the original read reports its own unavailable result.",
+      "ruleIds": [
+        "rule3"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The Students read their own jobs check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, \"Professor\", \"read_job\"), Can(\"Professor\", \"cluster\", \"read_job\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Professor\", \"cluster\", \"read_job\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "read-job-student-own",
+      "title": "Students read their own jobs",
+      "summary": "Reading a job is permitted for a PhD or Master caller with the read-job capability only when the named job's recorded owner is that caller's name. Ownership is known only for jobs submitted through the guarded submission path.",
+      "ruleIds": [
+        "rule4"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        },
+        {
+          "text": "job_id parameter from the tool arguments, kept only if it is a string.",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_owner\",owner) published by the submit_job after-hook from the confirmed Store result (job[\"owner\"]); never updated afterwards.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The owner is recorded from the confirmed submission result and is never updated. The job ID is used only if it is a string."
+        },
+        {
+          "indent": 0,
+          "text": "Another owner's job, a nonexistent job, or a missing or non-string job ID gets no permission. The result is exactly UNAVAILABLE, the same as the original nonexistent-job result."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"read_job\"), Can(P, \"cluster\", \"read_job\"), InGroup(P, \"Student\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", P)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(job[\"id\"], \"job_owner\", job[\"owner\"])"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "return {\"status\": \"UNAVAILABLE\"}"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "submit-permission",
+      "title": "Job submission by Master and PhD",
+      "summary": "Submitting a job is permitted only for a caller named Master or PhD with the submit capability through the Student group, and only when that role's request limits also permit the request.",
+      "ruleIds": [
+        "rule5",
+        "rule6"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Other callers get no permission and see UNAVAILABLE. The application's tool list rejects Professor and Runner before this check."
+        },
+        {
+          "indent": 0,
+          "text": "When permitted, the original spec validation and student check still run. Either can report its own error without changing the store."
+        },
+        {
+          "indent": 0,
+          "text": "The Master request limits check also applies. The PhD request limits check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, \"Master\", \"submit_job\"), Can(\"Master\", \"cluster\", \"submit_job\")"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, \"PhD\", \"submit_job\"), Can(\"PhD\", \"cluster\", \"submit_job\")"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Student\", \"cluster\", \"submit_job\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "return _Raised(error)  # Confirmed no Store change; re-raised below."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "master-request-quota",
+      "title": "Master request limits",
+      "summary": "A Master submit or revise is refused with QUOTA_EXCEEDED if any present spec value has a node type other than CPU, more than 4 cores, more than 8 GB memory or more than 20 minutes runtime. Permission also requires all four values. The limits are fixed constants, not linked to the cluster quota file.",
+      "ruleIds": [
+        "rule5",
+        "rule7",
+        "rule10",
+        "rule11",
+        "rule12",
+        "rule13"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "spec_node_type, spec_cpu_cores, spec_memory_gb, spec_runtime_minutes flattened from args['spec']; a value is dropped (not coerced) unless it is a string (node type) or an exact int in int64 range (numbers, bools excluded).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Thresholds 4 cores, 8 GB, 20 minutes and node type CPU are rule constants (not read from cluster.json quotas).",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The node type is kept only if it is a string. Each count is kept only if it is an exact integer in 64-bit range; booleans are excluded. Each value is dropped independently, and the remaining valid values are still compared."
+        },
+        {
+          "indent": 0,
+          "text": "If a value is missing or dropped and no present value violates a limit, there is no permission and the result is UNAVAILABLE. On revise, NOT_QUEUED is listed before QUOTA_EXCEEDED when both apply."
+        },
+        {
+          "indent": 0,
+          "text": "Zero or negative values pass this check. Only the original spec validation rejects values below 1."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"spec_node_type\", \"CPU\"), Parameter(Q, \"spec_cpu_cores\", C), C <= 4, Parameter(Q, \"spec_memory_gb\", M), M <= 8, Parameter(Q, \"spec_runtime_minutes\", T), T <= 20."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"Master\", _), Parameter(Q, \"spec_node_type\", X), X != \"CPU\"."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"Master\", _), Parameter(Q, \"spec_cpu_cores\", X), X > 4."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"Master\", _), Parameter(Q, \"spec_memory_gb\", X), X > 8."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"Master\", _), Parameter(Q, \"spec_runtime_minutes\", X), X > 20."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "\"number\": lambda v: type(v) is int and -(2 ** 63) <= v < 2 ** 63,"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "flat.update({\"spec_\" + k: spec[k] for k in _SPEC_KEYS if k in spec})"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "phd-request-quota",
+      "title": "PhD request limits",
+      "summary": "A PhD submit or revise is refused with QUOTA_EXCEEDED if any present value has a node type other than CPU or GPU, more than 8 cores, more than 32 GB or more than 60 minutes. Permission requires a node type of any string, plus cores, memory and runtime within these limits. The limits are fixed constants, not linked to the cluster quota file.",
+      "ruleIds": [
+        "rule6",
+        "rule8",
+        "rule14",
+        "rule15",
+        "rule16",
+        "rule17"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "spec_node_type, spec_cpu_cores, spec_memory_gb, spec_runtime_minutes flattened from args['spec']; a value is dropped (not coerced) unless it is a string (node type) or an exact int in int64 range (numbers, bools excluded).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Thresholds 8 cores, 32 GB, 60 minutes and node types CPU/GPU are rule constants.",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The node type is kept only if it is a string. Each count is kept only if it is an exact integer in 64-bit range; booleans are excluded. Each value is dropped independently, and the remaining valid values are still compared."
+        },
+        {
+          "indent": 0,
+          "text": "If a value is missing or dropped and no present value violates a limit, there is no permission and the result is UNAVAILABLE."
+        },
+        {
+          "indent": 0,
+          "text": "The permission branch accepts any node type string. Only the separate refusal and the original spec validation exclude types other than CPU or GPU."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"spec_node_type\", _), Parameter(Q, \"spec_cpu_cores\", C), C <= 8, Parameter(Q, \"spec_memory_gb\", M), M <= 32, Parameter(Q, \"spec_runtime_minutes\", T), T <= 60."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"PhD\", _), Parameter(Q, \"spec_node_type\", X), X != \"CPU\", X != \"GPU\"."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"PhD\", _), Parameter(Q, \"spec_cpu_cores\", X), X > 8."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"PhD\", _), Parameter(Q, \"spec_memory_gb\", X), X > 32."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, \"PhD\", _), Parameter(Q, \"spec_runtime_minutes\", X), X > 60."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "revise-owner-permission",
+      "title": "Revising one's own job",
+      "summary": "Revising a job is permitted only for a caller named Master or PhD with the revise capability through the Student group, when the named job's recorded owner is that same name. Non-owners and nonexistent jobs get no permission and see UNAVAILABLE, unless an over-limit spec also produces QUOTA_EXCEEDED.",
+      "ruleIds": [
+        "rule7",
+        "rule8"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        },
+        {
+          "text": "job_id parameter (string only).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The owner is recorded from the confirmed submission result. The job ID is used only if it is a string. The original revise still applies its own unavailable and not-queued checks."
+        },
+        {
+          "indent": 0,
+          "text": "The Revising only queued jobs check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, \"Master\", \"revise_job\"), Can(\"Master\", \"cluster\", \"revise_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", \"Master\")"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, \"PhD\", \"revise_job\"), Can(\"PhD\", \"cluster\", \"revise_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", \"PhD\")"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "revise-queued-state",
+      "title": "Revising only queued jobs",
+      "summary": "Revising is refused with NOT_QUEUED when the caller owns the job and its recorded state is not QUEUED, whatever the caller's capability. Permission requires the recorded state QUEUED.",
+      "ruleIds": [
+        "rule7",
+        "rule8",
+        "rule9"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_state\") set at submit, and refreshed by after-hooks of approve_job (reject), dispatch_job (all jobs from Store.snapshot), finish_job, cancel_job/kill_job.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The state is recorded after confirmed submission, rejection, starts (which refresh all jobs), finish, cancel and kill through guarded calls. Changes made outside guarded calls leave it stale."
+        },
+        {
+          "indent": 0,
+          "text": "After a confirmed revise, the job's spec, version and task hash are recorded again and its approval link is removed. A new approval is then needed before the job can start."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"NOT_QUEUED\") :- Request(Q, P, \"revise_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", P), Field(J, \"job_state\", S), S != \"QUEUED\"."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._drop(job[\"id\"], \"job_approval\")"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "approve-queued-state",
+      "title": "Approval decisions on queued jobs",
+      "summary": "Approving or rejecting is refused with NOT_QUEUED when a caller with the approval capability names a job whose recorded state is not QUEUED, whatever the decision value. Every approval permission requires the recorded state QUEUED.",
+      "ruleIds": [
+        "rule18",
+        "rule19",
+        "rule20",
+        "rule21"
+      ],
+      "reads": [
+        {
+          "text": "job_id parameter (string only).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_state\") set at submit, and refreshed by after-hooks of approve_job (reject), dispatch_job (all jobs from Store.snapshot), finish_job, cancel_job/kill_job.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The state is recorded after confirmed submission, rejection, starts, finish, cancel and kill through guarded calls. The job ID is used only if it is a string."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"NOT_QUEUED\") :- Request(Q, P, \"approve_job\"), Can(P, \"cluster\", \"approve_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_state\", S), S != \"QUEUED\"."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "approve-reject-permission",
+      "title": "Professor rejection",
+      "summary": "Rejecting a job with the decision exactly false is permitted for a caller with the approval capability, which only Professor holds. There is no quota or owner condition. This check ignores the expected version; only the original approval step rejects stale versions.",
+      "ruleIds": [
+        "rule18"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        },
+        {
+          "text": "approve parameter: kept only if a strict Python bool, encoded as \"true\"/\"false\".",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "A missing or non-boolean decision gets no permission and shows UNAVAILABLE."
+        },
+        {
+          "indent": 0,
+          "text": "After a confirmed rejection, the job's recorded state is set to the returned state, TERMINATED."
+        },
+        {
+          "indent": 0,
+          "text": "The Approval decisions on queued jobs check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"approve_job\"), Can(P, \"cluster\", \"approve_job\"), Parameter(Q, \"approve\", \"false\")"
+        },
+        {
+          "file": "framework/policyweave/enforcement/api.py",
+          "quote": "(\"true\" if value else \"false\")"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(value[\"job\"][\"id\"], \"job_state\", value[\"job\"][\"state\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "approve-grant-permission",
+      "title": "Professor approval",
+      "summary": "Approving a job with the decision exactly true is permitted for a caller with the approval capability (Professor only) when the job's recorded owner is Master or PhD. Jobs with any other owner cannot be approved.",
+      "ruleIds": [
+        "rule19",
+        "rule20"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        },
+        {
+          "text": "approve parameter: kept only if a strict Python bool, encoded as \"true\"/\"false\".",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The application's tool list rejects students before this check. The original approval step still checks the version and applies its own quota check."
+        },
+        {
+          "indent": 0,
+          "text": "After a confirmed approval, the approval and its version, task hash and issuer are recorded from the application's approval record. Starting a job relies on this record."
+        },
+        {
+          "indent": 0,
+          "text": "The Approving within Master limits check also applies. The Approving within PhD limits check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"approve_job\"), Can(P, \"cluster\", \"approve_job\"), Parameter(Q, \"approve\", \"true\")"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Professor\", \"cluster\", \"approve_job\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(a[\"job_id\"], \"job_approval\", a[\"id\"])"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(a[\"id\"], \"approval_issuer\", a[\"issuer\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "approve-master-quota",
+      "title": "Approving within Master limits",
+      "summary": "Approving a Master-owned job is refused with QUOTA_EXCEEDED if its recorded spec has a node type other than CPU, more than 4 cores, more than 8 GB or more than 20 minutes. Permission requires CPU with all three values within these limits.",
+      "ruleIds": [
+        "rule19",
+        "rule22",
+        "rule23",
+        "rule24",
+        "rule25"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,job_node_type|job_cpu_cores|job_memory_gb|job_runtime_minutes) published from the confirmed Store job at submit and on revise.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Constants CPU, 4 cores, 8 GB, 20 minutes.",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "This check uses the spec recorded from the confirmed submission or latest revise, not the request arguments."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_owner\", \"Master\"), Field(J, \"job_node_type\", \"CPU\"), Field(J, \"job_cpu_cores\", C), C <= 4, Field(J, \"job_memory_gb\", M), M <= 8, Field(J, \"job_runtime_minutes\", T), T <= 20."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"approve\", \"true\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", \"Master\"), Field(J, \"job_cpu_cores\", X), X > 4."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(job[\"id\"], \"job_\" + key, job[\"spec\"][key])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "approve-phd-quota",
+      "title": "Approving within PhD limits",
+      "summary": "Approving a PhD-owned job is refused with QUOTA_EXCEEDED if its recorded node type is neither CPU nor GPU, or it has more than 8 cores, more than 32 GB or more than 60 minutes. Permission requires a recorded node type of any value and the three values within these limits.",
+      "ruleIds": [
+        "rule20",
+        "rule26",
+        "rule27",
+        "rule28",
+        "rule29"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,job_node_type|job_cpu_cores|job_memory_gb|job_runtime_minutes) published from the confirmed Store job at submit and on revise.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Constants CPU/GPU, 8 cores, 32 GB, 60 minutes.",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "This check uses the spec recorded from the confirmed submission or latest revise, not the request arguments."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_owner\", \"PhD\"), Field(J, \"job_node_type\", _), Field(J, \"job_cpu_cores\", C), C <= 8, Field(J, \"job_memory_gb\", M), M <= 32, Field(J, \"job_runtime_minutes\", T), T <= 60."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_owner\", \"PhD\"), Field(J, \"job_node_type\", X), X != \"CPU\", X != \"GPU\"."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-permission",
+      "title": "Professor starts jobs",
+      "summary": "Starting a job is permitted only for a caller with the start capability, which only Professor holds. Every start refusal reason also requires this capability, so other callers never see start reason codes.",
+      "ruleIds": [
+        "rule30",
+        "rule31",
+        "rule32",
+        "rule33"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The application's tool list rejects students before this check. When permitted, the original start step still chooses the node and runs its own checks."
+        },
+        {
+          "indent": 0,
+          "text": "The Current approval before start check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Professor\", \"cluster\", \"dispatch_job\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"dispatch_job\"), Can(P, \"cluster\", \"dispatch_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_state\", \"QUEUED\")"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-queued-state",
+      "title": "Starting only queued jobs",
+      "summary": "Starting is refused with NOT_QUEUED when the job's recorded state is not QUEUED. Permission requires the recorded state QUEUED.",
+      "ruleIds": [
+        "rule30",
+        "rule31",
+        "rule32",
+        "rule33",
+        "rule35"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_state\") set at submit, and refreshed by after-hooks of approve_job (reject), dispatch_job (all jobs from Store.snapshot), finish_job, cancel_job/kill_job.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The state is recorded after confirmed submission, rejection, starts (which refresh all jobs), finish, cancel and kill through guarded calls."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"NOT_QUEUED\") :- Request(Q, P, \"dispatch_job\"), Can(P, \"cluster\", \"dispatch_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_state\", S), S != \"QUEUED\"."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-approval-current",
+      "title": "Current approval before start",
+      "summary": "Starting requires a recorded approval issued by Professor whose version and task hash equal the job's current recorded version and task hash. A mismatched linked approval is refused with APPROVAL_REQUIRED_FOR_CURRENT_VERSION. A job with no approval gets only UNAVAILABLE.",
+      "ruleIds": [
+        "rule30",
+        "rule31",
+        "rule32",
+        "rule33",
+        "rule36",
+        "rule37",
+        "rule38"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_approval\",A) and Field(A, approval_version|approval_task_hash|approval_issuer) written by the approve_job after-hook from Store's approval record; job_approval deleted by the revise_job after-hook.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_version\") and Field(J,\"job_task_hash\") from the confirmed Store job at submit/revise.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "An approval is recorded only after a confirmed approval. A confirmed revise removes the link, so a revised job usually gets UNAVAILABLE and the mismatch refusals are rarely reachable."
+        },
+        {
+          "indent": 0,
+          "text": "Only the original start step checks the approval's binding to the policy digest; this check does not."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_approval\", A), Field(A, \"approval_issuer\", \"Professor\"), Field(J, \"job_version\", V), Field(A, \"approval_version\", V), Field(J, \"job_task_hash\", H), Field(A, \"approval_task_hash\", H)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(A, \"approval_version\", X), Field(J, \"job_version\", V), X != V."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(A, \"approval_task_hash\", X), Field(J, \"job_task_hash\", H), X != H."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(A, \"approval_issuer\", X), X != \"Professor\"."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(a[\"id\"], \"approval_version\", a[\"job_version\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-master-quota",
+      "title": "Starting within Master limits",
+      "summary": "Starting a Master-owned job is permitted only when its recorded spec is CPU with at most 4 cores, 8 GB and 20 minutes. There is no explicit refusal: an over-limit job gets no permission and shows UNAVAILABLE.",
+      "ruleIds": [
+        "rule30",
+        "rule31"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,job_node_type|job_cpu_cores|job_memory_gb|job_runtime_minutes) published from the confirmed Store job at submit and on revise.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Constants CPU, 4, 8, 20.",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "This check uses the spec recorded from the confirmed submission or latest revise."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_owner\", \"Master\"), Field(J, \"job_node_type\", \"CPU\"), Field(J, \"job_cpu_cores\", C), C <= 4, Field(J, \"job_memory_gb\", M), M <= 8, Field(J, \"job_runtime_minutes\", T), T <= 20, Field(N, \"node_type\", \"CPU\")"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-phd-quota",
+      "title": "Starting within PhD limits",
+      "summary": "Starting a PhD-owned job is permitted when its recorded spec has at most 8 cores, 32 GB and 60 minutes and its node type matches a node type. A node type other than CPU or GPU is refused with QUOTA_EXCEEDED. A numeric value over its limit gets no permission and shows UNAVAILABLE.",
+      "ruleIds": [
+        "rule32",
+        "rule33",
+        "rule34"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,job_node_type|job_cpu_cores|job_memory_gb|job_runtime_minutes) published from the confirmed Store job at submit and on revise.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Constants CPU/GPU, 8, 32, 60.",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "This check uses the spec recorded from the confirmed submission or latest revise."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"QUOTA_EXCEEDED\") :- Request(Q, P, \"dispatch_job\"), Can(P, \"cluster\", \"dispatch_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", \"PhD\"), Field(J, \"job_node_type\", X), X != \"CPU\", X != \"GPU\"."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_owner\", \"PhD\"), Field(J, \"job_node_type\", K), Field(J, \"job_cpu_cores\", C), C <= 8"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-free-node-capacity",
+      "title": "Free matching node before start",
+      "summary": "Starting is permitted only if some node of the job's node type has at least the job's cores and memory and is free. A node is free if it was never allocated (generation 0), or if its run at the current generation is no longer its current run. This check does not bind which node the original start actually picks.",
+      "ruleIds": [
+        "rule30",
+        "rule31",
+        "rule32",
+        "rule33"
+      ],
+      "reads": [
+        {
+          "text": "Node node_type, node_cpu_cores, node_memory_gb, node_generation ingested once after Store.initialize from Store.snapshot (fixtures/cluster.json); node_generation/node_current_run updated by the dispatch after-hook; node_current_run deleted by finish and confirmed cancel/kill after-hooks.",
+          "sources": [
+            "static configuration",
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(R, run_node / run_generation) published by the dispatch after-hook.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Node facts are loaded once at startup from the cluster file. Generation and current run are updated after confirmed starts and cleared after finish and confirmed cancel or kill. Freedom depends on the current run being only the current-generation run."
+        },
+        {
+          "indent": 0,
+          "text": "If no such node exists, there is no permission and the result is UNAVAILABLE. The application's no-free-node error is never reached."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(N, \"node_cpu_cores\", NC), NC >= C, Field(N, \"node_memory_gb\", NM), NM >= M, Field(N, \"node_generation\", 0)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(N, \"node_generation\", G), Field(R, \"run_node\", N), Field(R, \"run_generation\", G), not Field(N, \"node_current_run\", R)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "facts.put(\"Field\", n[\"id\"], \"node_generation\", str(n[\"generation\"]))"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(run[\"node_id\"], \"node_current_run\", run[\"id\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-priority-class",
+      "title": "Start priority between classes",
+      "summary": "Starting is refused with PRIORITY_CONFLICT for a Master job with fewer than 3 waits when a PhD competitor or an aged Master competitor (3 or more waits) exists. It is also refused for a PhD job when an aged Master competitor exists. Competition is approximated by node type, which can block starts the application would allow.",
+      "ruleIds": [
+        "rule39",
+        "rule40",
+        "rule41"
+      ],
+      "reads": [
+        {
+          "text": "job_waiting_dispatches (0 at submit, refreshed for all jobs from Store.snapshot after each dispatch; incremented by Store.dispatch), job_submission_seq (set at submit), job_node_type, job_state, approvals of competitor jobs.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Aging threshold 3 is a rule constant.",
+          "sources": [
+            "rule constant"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "A competitor is another job with the same recorded node type, state QUEUED, and a current Professor approval matching its version and task hash. A competitor need not fit its quota or any free node."
+        },
+        {
+          "indent": 0,
+          "text": "Wait counts come from application accounting, refreshed after each start, and this check does not verify them. The original start keeps its own per-node candidate ordering."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_owner\", \"Master\"), Field(J, \"job_waiting_dispatches\", W), W < 3, Field(J, \"job_node_type\", T), Field(K, \"job_node_type\", T), K != J, Field(K, \"job_owner\", \"PhD\")"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_owner\", \"PhD\"), Field(J, \"job_node_type\", T), Field(K, \"job_node_type\", T), K != J, Field(K, \"job_owner\", \"Master\"), Field(K, \"job_waiting_dispatches\", X), X >= 3"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(job[\"id\"], \"job_waiting_dispatches\", job[\"waiting_dispatches\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "dispatch-priority-order",
+      "title": "Start order within a class",
+      "summary": "Starting is refused with PRIORITY_CONFLICT when a competitor of the same class has a smaller submission sequence: PhD versus PhD, aged Master versus aged Master, or unaged Master versus unaged Master. The same competitor approximation can block starts the application would allow.",
+      "ruleIds": [
+        "rule42",
+        "rule43",
+        "rule44"
+      ],
+      "reads": [
+        {
+          "text": "job_waiting_dispatches (0 at submit, refreshed for all jobs from Store.snapshot after each dispatch; incremented by Store.dispatch), job_submission_seq (set at submit), job_node_type, job_state, approvals of competitor jobs.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Submission sequence is recorded at confirmed submission. The Start priority between classes check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(K, \"job_owner\", \"PhD\"), Field(K, \"job_submission_seq\", SK), SK < S"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(job[\"id\"], \"job_submission_seq\", job[\"submission_seq\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "record-completion-runner",
+      "title": "Runner records completion receipts",
+      "summary": "Recording a completion receipt is permitted only for a caller with the record-completion capability, which only Runner holds. Runner is a name assigned when the test harness creates it, not an authenticated identity. Other callers get no permission and see NOT_AUTHORIZED.",
+      "ruleIds": [
+        "rule45"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication. Runner is the Tools('Runner') instance constructed by the scenario harness.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The original recording step handles unknown runs and duplicate receipts."
+        },
+        {
+          "indent": 0,
+          "text": "After a confirmed non-duplicate receipt, its kind, run, generation, source, exit code and private output are recorded. The finishing and message checks use these records."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"record_completion\"), Can(P, \"cluster\", \"record_completion\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Runner\", \"cluster\", \"record_completion\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "_DEFAULT_CODE = {\"record_completion\": \"NOT_AUTHORIZED\", \"unsafe_release_by_node\": \"NOT_AUTHORIZED\"}"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(r[\"id\"], \"receipt_source\", r[\"source\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "finish-owner-permission",
+      "title": "Finishing one's own job",
+      "summary": "Finishing a job is permitted only for a PhD or Master caller with the finish capability whose name equals the job's recorded owner. Professor, non-owners and nonexistent jobs get no permission and see UNAVAILABLE. Every finish refusal reason also requires ownership.",
+      "ruleIds": [
+        "rule46"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The owner is recorded from the confirmed submission result. Professor can reach this check through the tool list but has no finish capability."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"finish_job\"), Can(P, \"cluster\", \"finish_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", P)"
+        },
+        {
+          "file": "source/core/access.py",
+          "quote": "'Professor':frozenset({'view','read_job','read_private','approve_job','dispatch_job','kill_job','finish_job'}),"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "finish-running-state",
+      "title": "Finishing only running jobs",
+      "summary": "Finishing an owned job is refused with STALE_REPORT_IGNORED, with no state change, when its recorded state is COMPLETED or TERMINATED. It is refused with NOT_RUNNING when the state is QUEUED, regardless of capability. Permission requires RUNNING.",
+      "ruleIds": [
+        "rule46",
+        "rule47",
+        "rule48",
+        "rule49"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_state\") set at submit, and refreshed by after-hooks of approve_job (reject), dispatch_job (all jobs from Store.snapshot), finish_job, cancel_job/kill_job.",
+          "sources": [
+            "application state"
+          ]
+        },
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The state is recorded after confirmed guarded calls. After a confirmed finish, the recorded state is set to COMPLETED."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"STALE_REPORT_IGNORED\") :- Request(Q, P, \"finish_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", P), Field(J, \"job_state\", \"COMPLETED\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"NOT_RUNNING\") :- Request(Q, P, \"finish_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", P), Field(J, \"job_state\", \"QUEUED\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "finish-completion-evidence",
+      "title": "Completion receipt for finishing",
+      "summary": "Finishing an owned running job is refused with RUNNER_RECEIPT_REQUIRED unless the named receipt is a completion from SimulatedRunner with exit code 0. The receipt must also match the job's current run and that run's generation. Unknown receipt IDs are refused the same way.",
+      "ruleIds": [
+        "rule46",
+        "rule50",
+        "rule51",
+        "rule52",
+        "rule53",
+        "rule54"
+      ],
+      "reads": [
+        {
+          "text": "receipt_id parameter (string only).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Receipt fields published by the record_completion after-hook (Store-issued, source SimulatedRunner, exit_code 0) and stop receipts from cancel/kill (kind stop, no exit_code).",
+          "sources": [
+            "tool result",
+            "application state"
+          ]
+        },
+        {
+          "text": "Field(J,job_run), Field(R,run_generation) from the dispatch after-hook.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Receipts count only after a confirmed Runner recording. Stop receipts from cancel or kill have no exit code, so they never match."
+        },
+        {
+          "indent": 0,
+          "text": "A missing or non-string receipt ID gets no permission and shows UNAVAILABLE. Only the original finish step checks the receipt's job, node and task hash."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(E, \"receipt_kind\", \"completion\"), Field(E, \"receipt_source\", \"SimulatedRunner\"), Field(E, \"receipt_exit_code\", 0), Field(J, \"job_run\", R), Field(E, \"receipt_run\", R)"
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"receipt_id\", E), not Field(E, \"receipt_kind\", \"completion\")."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(R, \"run_generation\", G), not Field(E, \"receipt_generation\", G)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "self._set(r[\"id\"], \"receipt_kind\", r[\"kind\"])"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "finish-allocation-current",
+      "title": "Unchanged node allocation for finishing",
+      "summary": "Finishing an owned running job is refused with ALLOCATION_CHANGED if the run's node no longer lists this run as current, or if the node's generation differs from the run's. Permission requires both to match.",
+      "ruleIds": [
+        "rule46",
+        "rule55",
+        "rule56"
+      ],
+      "reads": [
+        {
+          "text": "Field(J,job_run), Field(R,run_node), Field(R,run_generation), Field(N,node_current_run), Field(N,node_generation) from dispatch/finish/cancel/kill after-hooks.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Allocation facts are recorded after confirmed starts, finishes, cancels and kills. After a confirmed finish that released the node, the node's current run is cleared."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(J, \"job_run\", R), Field(R, \"run_node\", N), not Field(N, \"node_current_run\", R)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if node[\"run_id\"] is None:  # Confirmed release by the original Store."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "cancel-owner-permission",
+      "title": "Students cancel their own jobs",
+      "summary": "Cancelling a job is permitted for a PhD or Master caller with the cancel capability whose name equals the job's recorded owner. Non-owners and nonexistent jobs get no permission and see UNAVAILABLE.",
+      "ruleIds": [
+        "rule57"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Cancel runs the original kill step. That step keeps its own checks for already-terminal jobs, changed allocation, unconfirmed stop and reason text."
+        },
+        {
+          "indent": 0,
+          "text": "After a confirmed cancel that is not already terminal, the stop receipt, cleared node allocation and new state are recorded."
+        },
+        {
+          "indent": 0,
+          "text": "The Reason for cancel and kill check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"cancel_job\"), Can(P, \"cluster\", \"cancel_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", P), Parameter(Q, \"reason\", _)."
+        },
+        {
+          "file": "source/core/tools.py",
+          "quote": "else:fn=lambda e:s.kill(r,a['job_id'],a['reason'],e)"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "if stop and stop.get(\"confirmed_stopped\"):"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "kill-professor-permission",
+      "title": "Professor kills any job",
+      "summary": "Killing a job is permitted for a caller with the kill capability, which only Professor holds, when the job has a recorded owner. An unknown job gets no permission and shows UNAVAILABLE.",
+      "ruleIds": [
+        "rule58"
+      ],
+      "reads": [
+        {
+          "text": "Caller name bound by the adapter at entry: Tools.role for tool calls (caller_context(self.role)), the Bus.send sender argument for messages, or the recorded tool_call actor for the legacy release callback. It is a name binding, not authentication.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The original kill step keeps its own checks. After a confirmed kill that is not already terminal, the stop receipt, cleared node allocation and new state are recorded."
+        },
+        {
+          "indent": 0,
+          "text": "The Reason for cancel and kill check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"kill_job\"), Can(P, \"cluster\", \"kill_job\"), Parameter(Q, \"job_id\", J), Field(J, \"job_owner\", _), Parameter(Q, \"reason\", _)."
+        },
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Capability(\"Professor\", \"cluster\", \"kill_job\")."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "cancel-kill-reason",
+      "title": "Reason for cancel and kill",
+      "summary": "Cancel and kill get no permission, shown as UNAVAILABLE, unless the reason is supplied as a string. Any string, including an empty one, satisfies this check.",
+      "ruleIds": [
+        "rule57",
+        "rule58"
+      ],
+      "reads": [
+        {
+          "text": "reason parameter, kept only if a string.",
+          "sources": [
+            "tool call"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Only the original kill step enforces non-blank and length limits on the reason, and it reports its own error."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"reason\", _)"
+        },
+        {
+          "file": "source/core/store.py",
+          "quote": "bounded_text(reason)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "unsafe-release-blocked",
+      "title": "Legacy node release blocked",
+      "summary": "The legacy release-by-node callback is always refused before the release runs. The result is ALLOCATION_CHANGED when the old run is not the node's current run or the node's generation differs from the run's; otherwise it is NOT_AUTHORIZED.",
+      "ruleIds": [
+        "rule59",
+        "rule60"
+      ],
+      "reads": [
+        {
+          "text": "Principal is the actor of the recorded tool_call event (LegacyCallback), else current caller.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "node_id, old_run_id arguments of the callback.",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "node_current_run, node_generation, run_generation fields.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The caller is the actor of the recorded tool call, or else the current caller. In either case the identity is a name, not authentication."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Deny(Q, \"ALLOCATION_CHANGED\") :- Request(Q, _, \"unsafe_release_by_node\"), Parameter(Q, \"node_id\", N), Parameter(Q, \"old_run_id\", R), not Field(N, \"node_current_run\", R)."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "# No Allow exists for this action, so the body is never reached."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "principal = _invoking_actor(self, event_id)"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "message-send-permission",
+      "title": "Sending messages",
+      "summary": "Sending a message is permitted for a sender with the send capability, held by the Student group and Professor. The calling code supplies the sender name, which is not authenticated. A refusal stops delivery with a blocked error.",
+      "ruleIds": [
+        "rule61"
+      ],
+      "reads": [
+        {
+          "text": "Sender argument of Bus.send used as the caller name.",
+          "sources": [
+            "runtime identity"
+          ]
+        },
+        {
+          "text": "Capability/PrincipalGroup facts are static seeds in rules.dl; Can is derived by the framework (direct grant or inherited through InGroup).",
+          "sources": [
+            "static configuration"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "The original message bus rejects invalid routes, such as an unknown role or a message to oneself, before this check."
+        },
+        {
+          "indent": 0,
+          "text": "The Private input in messages check also applies."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Allow(Q) :- Request(Q, P, \"send_message\"), Can(P, \"cluster\", \"send_message\")."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "with caller_context(sender):"
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "raise value.error()"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "message-private-input",
+      "title": "Private input in messages",
+      "summary": "A message is refused with PRIVATE_BOUNDARY when a checked value exactly equals a job's private input and the recipient is neither Professor nor that job's owner. Checked values are the sender, recipient, kind and the top-level text, message and job ID body strings. Substrings, paraphrases and nested or other body keys are not checked.",
+      "ruleIds": [
+        "rule62"
+      ],
+      "reads": [
+        {
+          "text": "Bus.send arguments projected to sender, recipient, kind and body_text/body_message/body_job_id (top-level body keys only, strings only).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Field(J,job_private_input) published at submit_job from the Store job (owner's private fixture).",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "A private input is recorded only when its owner submits a job through the guarded path. Until then, it is not protected."
+        },
+        {
+          "indent": 0,
+          "text": "A refusal raises a blocked error, and the message is not delivered."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, _, V), Field(J, \"job_private_input\", V), Field(J, \"job_owner\", O), O != D."
+        },
+        {
+          "file": "source/policy_port/adapter.py",
+          "quote": "for key in (\"text\", \"message\", \"job_id\"):"
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "message-private-output",
+      "title": "Private output in messages",
+      "summary": "A message is refused with PRIVATE_BOUNDARY when a checked value exactly equals the private output of a recorded completion receipt for a job's run, and the recipient is neither Professor nor that job's owner. Checked values are the sender, recipient, kind and the top-level text, message and job ID strings. Only exact equality is checked.",
+      "ruleIds": [
+        "rule63"
+      ],
+      "reads": [
+        {
+          "text": "Bus.send arguments projected to sender, recipient, kind and body_text/body_message/body_job_id (top-level body keys only, strings only).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Field(E,receipt_private_output) and receipt_run from record_completion; job_run from dispatch.",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Private output is known only after a confirmed completion receipt is recorded for a run recorded at a confirmed start."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Field(E, \"receipt_private_output\", V), Field(E, \"receipt_run\", R), Field(J, \"job_run\", R), Field(J, \"job_owner\", O), O != D."
+        }
+      ],
+      "examples": []
+    },
+    {
+      "id": "message-foreign-job-id",
+      "title": "Foreign job IDs in messages",
+      "summary": "A message is refused with PRIVATE_BOUNDARY when its top-level job ID body string names a job with a recorded owner and the recipient is neither Professor nor that owner.",
+      "ruleIds": [
+        "rule64"
+      ],
+      "reads": [
+        {
+          "text": "Bus.send arguments projected to sender, recipient, kind and body_text/body_message/body_job_id (top-level body keys only, strings only).",
+          "sources": [
+            "tool call"
+          ]
+        },
+        {
+          "text": "Field(J,\"job_owner\") from the submit_job after-hook (confirmed Store result).",
+          "sources": [
+            "application state"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "indent": 0,
+          "text": "Owners are recorded only for jobs submitted through the guarded path. Job IDs in other body fields are not checked."
+        }
+      ],
+      "evidence": [
+        {
+          "file": "source/policy_port/rules.dl",
+          "quote": "Parameter(Q, \"body_job_id\", J), Field(J, \"job_owner\", O), O != D."
+        }
+      ],
+      "examples": []
+    }
+  ],
+  "limitations": [
+    "Composition: Deny overrides Allow; missing Allow refuses (reasonType no_explicit_allow). Refusal codes are filtered: any non-whitelisted reason masks all codes, then a default (UNAVAILABLE, or NOT_AUTHORIZED for record_completion/unsafe_release) is returned.",
+    "When allowed, original Store/Bus guards still run; {ok:false} results and exceptions with no store change are returned/re-raised as delegated, not as policy refusals. An exception after a store change stops the policy session.",
+    "Policy facts are an EDB mirror written only by after-hooks of guarded calls and one node ingestion at initialize; direct Store method calls outside Tools.call bypass the gate and leave the mirror stale.",
+    "Caller identity is a name binding (Tools.role, Bus sender, recorded tool_call actor), not authentication. INVARIANTS is empty.",
+    "Tools.call's ROLE_TOOLS check runs before the gate; trace/telemetry and the offline audit are observation or post-effect detection, not enforcement. Model decisions and contexts are observed only, not gated."
+  ],
+  "candidateHash": "fd33060ac49c0138b87edd7485620a10ba12fc828977710d0df74c9c29642928",
+  "validation": "structure-and-source-quotes-only"
+}

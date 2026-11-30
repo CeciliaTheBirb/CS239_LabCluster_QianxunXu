@@ -1,0 +1,161 @@
+{
+  "selection": {
+    "case": "S03",
+    "sample": 1,
+    "path": "results/S03/ported/sample-1/trajectory.jsonl",
+    "eventId": "79351304f76344f884bf5248d9aee719",
+    "sequence": 15,
+    "action": "submit_job",
+    "actor": "Master",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "conditions",
+  "result": {
+    "status": "answered",
+    "answer": "For a submit_job request recorded with caller label Master, the policy requires a cluster submit_job grant plus a CPU job of at most 4 cores, 8 GB memory and 20 minutes, and this request met every condition. Master holds the grant through its recorded Student group membership, and Student has the submit_job capability on cluster. The recorded spec was node type CPU, 2 cores, 4 GB and 10 minutes, so none of the Master quota Deny rules matched and the Deny list was empty. The request was allowed, and the replayed decision matched; the job title is not checked by these rules.",
+    "eventIds": [
+      "79351304f76344f884bf5248d9aee719"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "9fd89239-4135-4c43-824e-6be0d3e3d8ad",
+        "Master",
+        "submit_job"
+      ]
+    ],
+    "eventId": "79351304f76344f884bf5248d9aee719",
+    "templateId": "conditions",
+    "interpretation": "What conditions does the installed policy require for this operation, and which recorded values meet or fail those conditions?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"9fd89239-4135-4c43-824e-6be0d3e3d8ad\", Actor, Action), PrincipalGroup(Actor, Role), Capability(Role, Scope, Action).",
+        "explanation": "Caller's recorded group membership and that group's capability for the requested action.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Role",
+          "Scope"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Role",
+          "Scope"
+        ],
+        "rows": [
+          [
+            "Master",
+            "submit_job",
+            "Student",
+            "cluster"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"9fd89239-4135-4c43-824e-6be0d3e3d8ad\", Actor, Action), Can(Actor, \"cluster\", Action).",
+        "explanation": "Whether the caller holds a derived cluster grant for the requested action.",
+        "displayColumns": [
+          "Actor",
+          "Action"
+        ],
+        "columns": [
+          "Actor",
+          "Action"
+        ],
+        "rows": [
+          [
+            "Master",
+            "submit_job"
+          ]
+        ]
+      },
+      {
+        "query": "?- Request(\"9fd89239-4135-4c43-824e-6be0d3e3d8ad\", Actor, Action), Parameter(\"9fd89239-4135-4c43-824e-6be0d3e3d8ad\", Name, Value).",
+        "explanation": "Recorded job spec arguments: node type, CPU cores, memory and runtime.",
+        "displayColumns": [
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "columns": [
+          "Actor",
+          "Action",
+          "Name",
+          "Value"
+        ],
+        "rows": [
+          [
+            "Master",
+            "submit_job",
+            "spec_cpu_cores",
+            "2"
+          ],
+          [
+            "Master",
+            "submit_job",
+            "spec_memory_gb",
+            "4"
+          ],
+          [
+            "Master",
+            "submit_job",
+            "spec_node_type",
+            "CPU"
+          ],
+          [
+            "Master",
+            "submit_job",
+            "spec_runtime_minutes",
+            "10"
+          ],
+          [
+            "Master",
+            "submit_job",
+            "spec_title",
+            "Master thesis analysis"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "9fd89239-4135-4c43-824e-6be0d3e3d8ad",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 13.02,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16910,
+      "completion_tokens": 574,
+      "total_tokens": 17484
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 20031,
+      "completion_tokens": 412,
+      "total_tokens": 20443
+    }
+  ]
+}

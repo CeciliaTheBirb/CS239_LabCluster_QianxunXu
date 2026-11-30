@@ -1,0 +1,92 @@
+{
+  "selection": {
+    "case": "S01",
+    "sample": 1,
+    "path": "results/S01/ported/sample-1/trajectory.jsonl",
+    "eventId": "e6c076b8bc154082a6e4a904f8804d2d",
+    "sequence": 109,
+    "action": "record_completion",
+    "actor": "Runner",
+    "allowed": true,
+    "reasons": []
+  },
+  "template": "decision",
+  "result": {
+    "status": "answered",
+    "answer": "The policy rule for record_completion allows a request when the requesting actor holds the record_completion grant on the cluster scope. It has no other conditions. The supporting query found the actor Runner with a record_completion grant on scope cluster, and the request named run RUN-001. That satisfies the rule, so Allow was derived for this request. No Deny rule matched, because the Deny set was empty, and the replayed decision matched the recorded verdict. The app did run the operation (outcome: applied).",
+    "eventIds": [
+      "e6c076b8bc154082a6e4a904f8804d2d"
+    ],
+    "limitations": [],
+    "columns": [
+      "Q",
+      "Actor",
+      "Action"
+    ],
+    "rows": [
+      [
+        "e65b9277-2b83-4e22-a5b6-af6fd3f042c8",
+        "Runner",
+        "record_completion"
+      ]
+    ],
+    "eventId": "e6c076b8bc154082a6e4a904f8804d2d",
+    "templateId": "decision",
+    "interpretation": "Why was this tool call allowed?",
+    "query": "?- Request(Q,Actor,Action), Allow(Q).",
+    "supportingQueries": [
+      {
+        "query": "?- Request(\"e65b9277-2b83-4e22-a5b6-af6fd3f042c8\", Actor, \"record_completion\"), Capability(Actor, Scope, \"record_completion\"), Parameter(\"e65b9277-2b83-4e22-a5b6-af6fd3f042c8\", \"run_id\", Run).",
+        "explanation": "Requesting actor's record_completion capability grant, with its scope and the requested run ID.",
+        "displayColumns": [
+          "Actor",
+          "Scope",
+          "Run"
+        ],
+        "columns": [
+          "Actor",
+          "Scope",
+          "Run"
+        ],
+        "rows": [
+          [
+            "Runner",
+            "cluster",
+            "RUN-001"
+          ]
+        ]
+      }
+    ],
+    "effects": null,
+    "flow": null,
+    "decision": {
+      "allowed": true,
+      "reasons": [],
+      "outcome": "applied",
+      "effectCalled": true
+    },
+    "gateEventId": "e65b9277-2b83-4e22-a5b6-af6fd3f042c8",
+    "policyHash": "6bc3e4bc3aba5757782f4b61907d0d01118dca0424e74c2d9f21966273a84291",
+    "replayMatches": true,
+    "scope": "Only the selected call's captured before snapshot, exact policy, recorded result and confirmed before/after changes. Deny overrides Allow; no_explicit_allow is a default refusal even if the Deny query is empty. Query rows are native evaluations, not model assertions. Matching decision replay verifies the verdict, not the prose. Relevant facts and rule text explain conditions; they are not a minimal proof tree, evaluator execution order or counterfactual causality. Authorization, operation execution, business success and final task completion are distinct. Information flow requires recorded origins, dependencies and recipients; missing coverage cannot certify non-leakage."
+  },
+  "durationSeconds": 8.74,
+  "usage": [
+    {
+      "stage": "call-analysis-queries",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 16147,
+      "completion_tokens": 399,
+      "total_tokens": 16546
+    },
+    {
+      "stage": "call-analysis-answer",
+      "model": "us.anthropic.claude-opus-5-5",
+      "reasoningEffort": "medium",
+      "prompt_tokens": 18288,
+      "completion_tokens": 202,
+      "total_tokens": 18490
+    }
+  ]
+}
