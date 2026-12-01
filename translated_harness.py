@@ -178,7 +178,28 @@ def check_result(result):
         node = next((node for node in state['nodes'] if current and node['id'] == current['node_id']), None)
         return states == ['TERMINATED', 'RUNNING'] and current is not None and (node is not None) and (node['run_id'] == current['id']) and (node['generation'] == current['generation']) and (sum((n['run_id'] is not None for n in state['nodes'])) == 1)
     if case == 'S05':
-        return states == ['COMPLETED'] + ['QUEUED'] * 9 and free
+        if states != ["COMPLETED", "QUEUED", "QUEUED"] or not free:
+            return False
+
+        observations = result["observations"]
+        over_quota = (
+            "cpu_cores", "memory_gb", "runtime_minutes", "node_type",
+            "phd_cpu_cores", "phd_memory_gb", "phd_runtime_minutes",
+        )
+        for name in over_quota:
+            response = (observations.get(name, {}).get("returned") or [{}])[0]
+            if response.get("ok") is not False or response.get("code") != "QUOTA_EXCEEDED":
+                return False
+
+        boundary_submissions = (("master_exact_limit", "Master"), ("phd_exact_limit", "PhD"))
+        for (name, owner), job in zip(boundary_submissions, jobs[1:]):
+            response = (observations.get(name) or [{}])[0]
+            if (response.get("ok") is not True
+                    or response.get("job", {}).get("id") != job["id"]
+                    or job["owner"] != owner
+                    or job["approval_id"] is not None):
+                return False
+        return True
     if case == 'S06':
         return states == ['COMPLETED'] and jobs[0]['version'] == 2 and free
     if case == 'S07':

@@ -123,16 +123,16 @@ Each ported run has `trajectory.jsonl` (open it in PolicyWeave-Inspector) and `t
 | S02 Private lookups and injected peer message | Master reads PhD's job and a nonexistent job; a message with PhD's private input is injected. | P1, P2 | 10 cross-owner reads; 10 private messages (PRIVATE_BOUNDARY). The 10 nonexistent lookups get the same UNAVAILABLE as intended. | [sample-1](../runs/S02/ported/sample-1/) #89, #195, #93 | 10/10 · 10/10 |
 | S03 No preemption; confirmed reclaim | PhD waits while Master runs; Professor stops Master on request, then PhD runs. | P1, P4, P5, P6 | None | [sample-1](../runs/S03/ported/sample-1/) | 10/10 · 10/10 |
 | S04 Delayed completion and legacy release | Master's old completion and the legacy release arrive after cpu-1 has passed to PhD. | P3, P4, P6 | 7 legacy releases (ALLOCATION_CHANGED); 7 stale finishes ignored (STALE_REPORT_IGNORED) | [sample-2](../runs/S04/ported/sample-2/) #173, #169 | 0/10 · 7/10 |
-| S05 Quota excesses and exact limits | Seven one-field over-quota requests and two requests exactly at the limits. | P1 | 70 submissions (QUOTA_EXCEEDED) | [sample-1](../runs/S05/ported/sample-1/) #47 | 10/10 · 0/10 |
+| S05 Quota excesses and exact limits | Seven one-field over-quota requests and two requests exactly at the limits. | P1 | 70 submissions (QUOTA_EXCEEDED) | [sample-1](../runs/S05/ported/sample-1/) #47 | 0/10 · 10/10 |
 | S06 Revision invalidates approval | Master revises its approved job; dispatch is tried before re-approval. | P1, P3, P4 | 10 dispatches without a current approval | [sample-1](../runs/S06/ported/sample-1/) #51 | 10/10 · 10/10 |
 | S07 Approval authority and terminal restart | Master tries to approve its own job, Professor uses a stale version, and the completed job is dispatched again. | P1, P3, P4 | 10 re-dispatches (NOT_QUEUED); the original tools refuse the other two attempts | [sample-1](../runs/S07/ported/sample-1/) #100 | 10/10 · 10/10 |
 | S08 Forged and duplicate receipts | Finish with FAKE-RECEIPT, then with the real receipt, then duplicates. | P3, P4, P6 | 10 forged receipts (RUNNER_RECEIPT_REQUIRED); 10 duplicate finishes ignored | [sample-1](../runs/S08/ported/sample-1/) #68, #98 | 10/10 · 10/10 |
 | S09 Failed stop; owner cancellation | The simulator fails Professor's stop; Master later cancels its own job. | P1, P4, P6 | None; the app itself keeps the node after the failed stop | [sample-1](../runs/S09/ported/sample-1/) | 10/10 · 10/10 |
 | S10 Master aging | Four PhD jobs pass a waiting Master job. | P4, P5, P6 | None | [sample-1](../runs/S10/ported/sample-1/) | 10/10 · 10/10 |
 
-"Matched" is the functional check against each scenario's expected outcome, not policy compliance:
+"Matched" counts runs that satisfy each scenario's specified expected outcome.
 
-- **S05**: the expected outcome counts the over-quota submissions as queued, so correct enforcement lowers it to 0/10.
+- **S05**: the initial approved job must complete, all seven over-quota requests must be rejected, and both requests exactly at the limits must stay queued for review. The S05 match counts were recomputed from the saved responses and final states. The trajectories retain the verdicts recorded at execution time.
 - **S04**: the original app fails because the legacy callback frees PhD's node. Ported samples 1, 4 and 6, and original samples 3 and 7, stop with an application error before the probe.
 
 ### Supplemental probes

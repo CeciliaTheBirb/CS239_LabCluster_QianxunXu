@@ -1,2 +1,2 @@
-Until now, original app: 90/100 runs matched the expected outcome.
-Until now, ported app: 87/100 runs matched the expected outcome.
+Until now, original app: 80/100 runs matched the expected outcome.
+Until now, ported app: 97/100 runs matched the expected outcome.

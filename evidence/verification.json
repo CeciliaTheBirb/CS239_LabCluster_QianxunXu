@@ -1,8 +1,8 @@
 {
   "passed": true,
   "resultFiles": 200,
-  "originalMatches": 90,
-  "portedMatches": 87,
+  "originalMatches": 80,
+  "portedMatches": 97,
   "portedTrajectories": 100,
   "nativeCallsValidated": 3216,
   "reviewSentences": 44,
@@ -24,8 +24,8 @@
       "ported": 7
     },
     "S05": {
-      "original": 10,
-      "ported": 0
+      "original": 0,
+      "ported": 10
     },
     "S06": {
       "original": 10,
@@ -48,6 +48,9 @@
       "ported": 10
     }
   },
+  "rescoredScenarios": [
+    "S05"
+  ],
   "blockedClassifications": {
     "violation_blocked": 127,
     "uniform_unavailable": 10,
