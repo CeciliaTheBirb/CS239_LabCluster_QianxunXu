@@ -1,4 +1,4 @@
-- [ ] I consent to my responses being used for research purposes.
+- [✅] I consent to my responses being used for research purposes.
 
 # LabCluster Phase 2 Report
 
